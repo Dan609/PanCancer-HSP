@@ -116,14 +116,61 @@ if (length(km_plots) > 0) {
   dev.off()
 }
 
-# ---- 4. Мета-анализ и forest plot -------------------------------------
-pooled <- NULL
-if (have_metafor && nrow(cox_tab) >= 3) {
-  m <- metafor::rma(yi = log(cox_tab$HR), sei = cox_tab$se_logHR, method = 'REML')
-  pooled <- data.frame(model = 'random-effects (univariate)', k = m$k, HR = exp(m$b[1]),
-                       lo = exp(m$ci.lb), hi = exp(m$ci.ub), p = m$pval, I2 = m$I2, tau2 = m$tau2)
-  write_tsv(pooled, file.path(cfg$dir_res, 'HSP08_pooled.tsv'))
+
+# ---- 4. Мета-анализ и forest plots ------------------------------------
+# SE логарифма HR восстанавливаем из 95% ДИ: se = (log(hi) - log(lo)) / (2 * 1.96)
+meta_fit <- function(tab, hr, lo, hi) {
+  ok <- is.finite(tab[[hr]]) & is.finite(tab[[lo]]) & is.finite(tab[[hi]]) & tab[[hr]] > 0 & tab[[lo]] > 0
+  t <- tab[ok, , drop = FALSE]
+  if (nrow(t) < 3) return(NULL)
+  yi <- log(t[[hr]]); sei <- (log(t[[hi]]) - log(t[[lo]])) / (2 * qnorm(0.975))
+  list(t = t, m = metafor::rma(yi, sei, method = 'REML'))
 }
+draw_meta <- function(fit, slab, title) {
+  m <- fit$m
+  metafor::forest(m, slab = slab, order = order(m$yi), atransf = exp, refline = 0, cex = 0.8,
+                  xlab = 'HR per 1 SD of HSP score', header = c('Cancer', 'HR [95% CI]'),
+                  mlab = sprintf('RE model (I2 = %.0f%%, tau2 = %.3f)', m$I2, m$tau2))
+  mtext(title, side = 3, line = 1, font = 2)
+}
+save_dev <- function(stub, w, h, fun) {
+  pdf(file.path(dir_fig, paste0(stub, '.pdf')), width = w, height = h); fun(); dev.off()
+  png(file.path(dir_fig, paste0(stub, '.png')), width = w, height = h, units = 'in', res = 300); fun(); dev.off()
+}
+pooled_row <- function(fit, label) {
+  m <- fit$m
+  egger <- if (m$k >= 10) tryCatch(metafor::regtest(m)$pval, error = function(e) NA_real_) else NA_real_
+  data.frame(model = label, k = m$k, HR = exp(m$b[1]), lo = exp(m$ci.lb), hi = exp(m$ci.ub),
+             p = m$pval, I2 = m$I2, tau2 = m$tau2, Q_p = m$QEp, egger_p = egger)
+}
+
+pooled <- NULL; pooled_tab <- NULL
+if (have_metafor) {
+  specs <- list(univariate = c('HR', 'lo', 'hi'), adjusted = c('HR_adj', 'lo_adj', 'hi_adj'))
+  rows <- list()
+  for (nm in names(specs)) {
+    fit <- meta_fit(cox_tab, specs[[nm]][1], specs[[nm]][2], specs[[nm]][3])
+    if (is.null(fit)) { message('Мета-анализ ', nm, ': меньше 3 типов рака'); next }
+    t <- fit$t
+    slab <- paste0(sub('^TCGA-', '', t$project), ' (n=', t$n, ', e=', t$events, ')')
+    h <- 0.28 * nrow(t) + 3.5
+    save_dev(paste0('HSP08_meta_forest_', nm), 8, h, function() draw_meta(fit, slab, paste('HSP score and OS:', nm)))
+    # БИОЛОГИЧЕСКИЙ СМЫСЛ: leave-one-out показывает, держится ли общий вывод на одном типе рака
+    l1 <- as.data.frame(metafor::leave1out(fit$m))
+    l1$cancer <- sub('^TCGA-', '', t$project)
+    l1 <- l1 %>% mutate(HR = exp(estimate), lo = exp(ci.lb), hi = exp(ci.ub)) %>% arrange(HR)
+    l1$cancer <- factor(l1$cancer, levels = rev(l1$cancer))
+    gl <- ggplot(l1, aes(HR, cancer)) + geom_vline(xintercept = exp(fit$m$b[1]), linetype = 2) +
+      geom_pointrange(aes(xmin = lo, xmax = hi)) + scale_x_log10() +
+      labs(x = 'Pooled HR without the indicated cancer', y = NULL, title = paste('Leave-one-out:', nm)) + theme_bw(base_size = 11)
+    ggsave(file.path(dir_fig, paste0('HSP08_meta_leave1out_', nm, '.pdf')), gl, width = 7, height = 0.3 * nrow(l1) + 2)
+    ggsave(file.path(dir_fig, paste0('HSP08_meta_leave1out_', nm, '.png')), gl, width = 7, height = 0.3 * nrow(l1) + 2, dpi = 300)
+    rows[[nm]] <- pooled_row(fit, nm)
+  }
+  pooled_tab <- bind_rows(rows)
+  if (nrow(pooled_tab) > 0) { write_tsv(pooled_tab, file.path(cfg$dir_res, 'HSP08_pooled.tsv')); pooled <- pooled_tab[1, ] }
+} else message('metafor не установлен: мета-анализ пропущен')
+
 fp <- cox_tab %>% mutate(cancer = sub('^TCGA-', '', project), sig = ifelse(fdr < cfg$fdr, 'FDR<0.05', 'ns'))
 fp$cancer <- factor(fp$cancer, levels = rev(fp$cancer))
 gf <- ggplot(fp, aes(HR, cancer, colour = sig)) +

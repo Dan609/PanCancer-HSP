@@ -4,8 +4,8 @@
 # Установка: install.packages(c('igraph','readr','dplyr','tidyr','ggplot2','circlize','here'));
 #            BiocManager::install(c('ComplexHeatmap','TCGAbiolinks'))
 
-source(here::here('00_config.R'))
-source(here::here('scripts', 'utils', 'hsp_paired_input.R'))
+source('scripts/utils/hsp_paired_input.R')
+cfg<-list(projects=hsp_projects(c('TCGA-BRCA','TCGA-KIRC','TCGA-LUAD')),fdr=.05)
 suppressPackageStartupMessages({
   library(igraph); library(readr); library(dplyr); library(tidyr); library(ggplot2)
   library(ComplexHeatmap); library(circlize); library(parallel)
@@ -16,28 +16,24 @@ par <- list(
   thresholds = c(0.3, 0.4, 0.5),     # абсолютные пороги для положительных рёбер (Spearman)
   top_fracs = c(0.05, 0.10, 0.20),   # плотностно-согласованные сети: доля сильнейших положительных рёбер
   primary_def = 'top0.1',
-  n_boot = 999, n_perm = 999, cores = 4,   # на Windows cores = 1
+  n_boot = hsp_envint('HSP_N_BOOT',199L), n_perm = hsp_envint('HSP_N_PERM',199L), cores = hsp_envint('HSP_CORES',2L),
   exclude_family_regex = '^HSF',
   cpe_residualize = FALSE,           # чувствительность: убрать ранг чистоты опухоли из рангов
   seed = 42
 )
 RNGkind("L'Ecuyer-CMRG"); set.seed(par$seed)
-dir_out <- file.path(cfg$dir_res, 'HSP13')
+par$cpe_residualize <- Sys.getenv('HSP13_CPE','0')=='1'; par$complete <- Sys.getenv('HSP13_COMPLETE','0')=='1'||par$cpe_residualize
+mode <- if(par$cpe_residualize)'CPE_adjusted' else if(par$complete)'CPE_complete' else 'all_pairs'
+dir_out <- file.path(Sys.getenv('HSP13_OUT','results/HSP13'),mode)
 dir.create(file.path(dir_out, 'graphml'), recursive = TRUE, showWarnings = FALSE)
 
-panel <- read_tsv(file.path(cfg$dir_panels, 'panel_HSP_checked.tsv'), show_col_types = FALSE) %>%
-  filter(valid_symbol, !grepl(par$exclude_family_regex, family))
+panel <- read_tsv('data/panels/panel_HSP.tsv', show_col_types = FALSE) %>% filter(!grepl(par$exclude_family_regex, family))
+qc<-list()
 defs <- c(paste0('thr', par$thresholds), paste0('top', par$top_fracs))
 metric_names <- c('n_edges', 'density', 'mean_degree', 'transitivity', 'mean_clustering', 'modularity',
                   'n_communities', 'lcc_frac', 'mean_path', 'assort_family', 'within_family_frac',
                   'degree_centralization')
 
-tp <- NULL
-if (par$cpe_residualize) {
-  tp <- TCGAbiolinks::Tumor.purity
-  tp$cpe <- suppressWarnings(as.numeric(sub(',', '.', as.character(tp$CPE))))
-  tp$key <- substr(tp$Sample.ID, 1, 15); tp <- distinct(tp[, c('key', 'cpe')], key, .keep_all = TRUE)
-}
 
 # ---- сеть из корреляционной матрицы ----
 build_graph <- function(R, def, fam) {
@@ -45,9 +41,9 @@ build_graph <- function(R, def, fam) {
   if (startsWith(def, 'thr')) {
     keep <- ut & R >= as.numeric(sub('thr', '', def))
   } else {
-    q <- as.numeric(sub('top', '', def)); vals <- R[ut]
-    cut <- sort(vals, decreasing = TRUE)[max(1, round(q * length(vals)))]
-    keep <- ut & R >= cut & R > 0
+    q <- as.numeric(sub('top', '', def)); vals <- R[ut]; ix<-which(ut); eligible<-which(vals>0)
+    chosen<-head(eligible[order(-vals[eligible],ix[eligible])],round(q*length(vals)))
+    keep <- ut; keep[]<-FALSE; keep[ix[chosen]]<-TRUE
   }
   idx <- which(keep, arr.ind = TRUE)
   if (nrow(idx) == 0) {
@@ -66,7 +62,7 @@ net_metrics <- function(g) {
   comp <- components(g); lc <- which.max(comp$csize)
   gl <- induced_subgraph(g, which(comp$membership == lc))
   fam_idx <- as.integer(factor(V(g)$family))
-  cl <- if (m > 0) cluster_louvain(g, weights = E(g)$weight) else NULL
+  cl <- if (m > 0) cluster_walktrap(g, weights = E(g)$weight) else NULL
   e <- if (m > 0) ends(g, E(g), names = FALSE) else NULL
   out <- c(n_edges = m, density = edge_density(g), mean_degree = 2 * m / n,
            transitivity = transitivity(g, type = 'global'),
@@ -139,20 +135,21 @@ for (p in cfg$projects) {
     UT <- rk$u[gp$ensembl_id, x$pairs$tumor, drop = FALSE]; UA <- rk$u[gp$ensembl_id, x$pairs$adjacent, drop = FALSE]
     rownames(UT) <- rownames(UA) <- gp$symbol
     fam <- setNames(gp$family, gp$symbol)
-    if (par$cpe_residualize) {
-      cpe <- tp$cpe[match(substr(x$pairs$tumor, 1, 15), tp$key)]; ok <- !is.na(cpe)
-      UT <- UT[, ok, drop = FALSE]; UA <- UA[, ok, drop = FALSE]; rc <- rank(cpe[ok])
-      rr <- function(M) { o <- t(apply(M, 1, function(v) resid(lm(rank(v) ~ rc)))); dimnames(o) <- dimnames(M); o }
-      UT <- rr(UT); UA <- rr(UA)
-    }
-    n <- ncol(UT); G <- nrow(UT)
+    cpe<-hsp_cpe(x$pairs$tumor)
+    if(par$complete){ok<-is.finite(cpe); UT<-UT[,ok,drop=FALSE];UA<-UA[,ok,drop=FALSE]; cpe<-cpe[ok]}
+    rankrows<-function(M){a<-t(apply(M,1,rank));dimnames(a)<-dimnames(M);a}
+    adjust<-function(T,A,v){if(par$cpe_residualize)list(T=hsp_residualize(rankrows(T),v),A=hsp_residualize(rankrows(A),v))else list(T=T,A=A)}
+    n <- ncol(UT); stopifnot(n>=par$min_pairs); keep<-apply(UT,1,sd)>0 & apply(UA,1,sd)>0
+    UT<-UT[keep,,drop=FALSE];UA<-UA[keep,,drop=FALSE];fam<-fam[keep];G<-nrow(UT)
+    qc[[p]]<-data.frame(project=p,n_pairs=n,n_panel=G,mode=mode,n_boot=par$n_boot,n_perm=if(par$cpe_residualize)0 else par$n_perm)
     message(p, ': ', n, ' пар, ', G, ' генов')
     
-    obs <- rep_stats(UT, UA, fam, keep_R = TRUE)
+    obs0 <- adjust(UT,UA,cpe); obs <- rep_stats(obs0$T, obs0$A, fam, keep_R = TRUE)
     # БИОЛОГИЧЕСКИЙ СМЫСЛ: бутстрэп по пациентам даёт интервалы; обмен меток опухоль/норма внутри пациента даёт нулевое распределение
-    boot <- mclapply(seq_len(par$n_boot), function(b) { i <- sample.int(n, replace = TRUE); rep_stats(UT[, i, drop = FALSE], UA[, i, drop = FALSE], fam) },
+    boot <- mclapply(seq_len(par$n_boot), function(b) { i <- sample.int(n, replace = TRUE); a<-adjust(UT[,i,drop=FALSE],UA[,i,drop=FALSE],cpe[i]);rep_stats(a$T,a$A,fam) },
                      mc.cores = par$cores, mc.set.seed = TRUE)
-    perm <- mclapply(seq_len(par$n_perm), function(b) {
+    # Adjusted branch is bootstrap-only: observed-label residuals are not exchangeable.
+    perm <- if(par$cpe_residualize)list(obs) else mclapply(seq_len(par$n_perm), function(b) {
       sw <- runif(n) < 0.5; TT <- UT; AA <- UA; TT[, sw] <- UA[, sw]; AA[, sw] <- UT[, sw]
       rep_stats(TT, AA, fam) }, mc.cores = par$cores, mc.set.seed = TRUE)
     
@@ -161,7 +158,8 @@ for (p in cfg$projects) {
     ci_lo <- apply(dm_boot, c(1, 2), quantile, probs = 0.025, na.rm = TRUE)
     ci_hi <- apply(dm_boot, c(1, 2), quantile, probs = 0.975, na.rm = TRUE)
     p_perm <- (1 + apply(abs(dm_perm) >= array(abs(dm_obs), dim = dim(dm_perm)), c(1, 2), sum, na.rm = TRUE)) / (dim(dm_perm)[3] + 1)
-    p_perm[is.na(dm_obs)] <- NA
+    den<-apply(is.finite(dm_perm),c(1,2),sum);p_perm<-p_perm*(dim(dm_perm)[3]+1)/(den+1)
+    p_perm[is.na(dm_obs)|den<.9*par$n_perm|par$cpe_residualize|apply(dm_perm,c(1,2),function(v)length(unique(na.omit(v)))<2)] <- NA
     topo_l[[p]] <- data.frame(project = p, expand.grid(def = defs, metric = metric_names, stringsAsFactors = FALSE),
                               tumor = as.vector(obs$metT), adjacent = as.vector(obs$metA), delta = as.vector(dm_obs),
                               ci_lo = as.vector(ci_lo), ci_hi = as.vector(ci_hi), p_perm = as.vector(p_perm))
@@ -169,12 +167,14 @@ for (p in cfg$projects) {
     ij <- which(upper.tri(obs$RT), arr.ind = TRUE)
     Dperm <- do.call(rbind, lapply(perm, `[[`, 'D'))
     pe <- (1 + colSums(abs(Dperm) >= rep(abs(obs$D), each = nrow(Dperm)))) / (nrow(Dperm) + 1)
+    if(par$cpe_residualize)pe[]<-NA_real_
     edge_l[[p]] <- data.frame(project = p, gene1 = rownames(UT)[ij[, 1]], gene2 = rownames(UT)[ij[, 2]],
                               fam1 = fam[ij[, 1]], fam2 = fam[ij[, 2]], rho_tumor = obs$RT[ij], rho_adjacent = obs$RA[ij],
                               delta_z = obs$D, p_perm = pe, fdr = p.adjust(pe, 'BH'))
     
     Sb <- do.call(rbind, lapply(boot, `[[`, 'dstr')); Sp <- do.call(rbind, lapply(perm, `[[`, 'dstr'))
     ph <- (1 + colSums(abs(Sp) >= rep(abs(obs$dstr), each = nrow(Sp)))) / (nrow(Sp) + 1)
+    if(par$cpe_residualize)ph[]<-NA_real_
     hub_l[[p]] <- data.frame(project = p, gene = rownames(UT), family = fam, strength_tumor = obs$strT, strength_adjacent = obs$strA,
                              delta = obs$dstr, ci_lo = apply(Sb, 2, quantile, probs = 0.025, na.rm = TRUE),
                              ci_hi = apply(Sb, 2, quantile, probs = 0.975, na.rm = TRUE), p_perm = ph, fdr = p.adjust(ph, 'BH'))
@@ -185,12 +185,13 @@ for (p in cfg$projects) {
     pdf(file.path(dir_out, paste0('HSP13_', p, '.pdf')), width = 13, height = 6.5)
     plot_heatmaps(obs$RT, obs$RA, fam, p); plot_networks(gT, gA, fam, p)
     dev.off()
-  }, error = function(e) message('FAIL ', p, ': ', conditionMessage(e)))
+  }, error = function(e) stop(p, ': ', conditionMessage(e),call.=FALSE))
 }
 
 # ---- сводка по когортам ----
 topo <- bind_rows(topo_l); edges <- bind_rows(edge_l); hubs <- bind_rows(hub_l)
 if (nrow(topo) == 0) stop('Нет результатов')
+topo$fdr<-p.adjust(topo$p_perm,'BH');write_tsv(bind_rows(qc),file.path(dir_out,'HSP13_QC.tsv'))
 write_tsv(topo, file.path(dir_out, 'HSP13_topology_by_cohort.tsv'))
 write_tsv(edges, file.path(dir_out, 'HSP13_edges_by_cohort.tsv'))
 write_tsv(hubs, file.path(dir_out, 'HSP13_hubs_by_cohort.tsv'))
@@ -198,8 +199,8 @@ write_tsv(hubs, file.path(dir_out, 'HSP13_hubs_by_cohort.tsv'))
 # равные веса когорт; интервал - бутстрэп по когортам
 pooled <- topo %>% group_by(def, metric) %>%
   summarise(k = sum(!is.na(delta)), mean_delta = mean(delta, na.rm = TRUE),
-            lo = quantile(replicate(4999, mean(sample(na.omit(delta), replace = TRUE))), 0.025),
-            hi = quantile(replicate(4999, mean(sample(na.omit(delta), replace = TRUE))), 0.975), .groups = 'drop')
+            lo = if(k>=2) quantile(replicate(4999, mean(sample(delta[is.finite(delta)], replace = TRUE))), 0.025) else NA_real_,
+            hi = if(k>=2) quantile(replicate(4999, mean(sample(delta[is.finite(delta)], replace = TRUE))), 0.975) else NA_real_, .groups = 'drop')
 write_tsv(pooled, file.path(dir_out, 'HSP13_topology_pooled.tsv'))
 
 conv <- edges %>% group_by(gene1, gene2, fam1, fam2) %>%

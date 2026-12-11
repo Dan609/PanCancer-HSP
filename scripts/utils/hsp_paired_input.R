@@ -28,8 +28,8 @@ hsp_load_paired <- function(project, cfg, min_pairs = cfg$min_pairs) {
   stopifnot(all(file.exists(z$file_path)),identical(unname(tools::md5sum(z$file_path)),z$md5))
   read<-function(f){stopifnot(identical(readLines(f,n=1),'# gene-model: GENCODE v36'));fread(f,skip=1,select=c('gene_id','gene_type','unstranded'))[startsWith(gene_id,'ENSG')]}
   r<-read(z$file_path[1]); m<-vapply(z$file_path,function(f){v<-read(f);stopifnot(identical(v$gene_id,r$gene_id),!anyNA(v$unstranded));v$unstranded},integer(nrow(r)))
-  ens<-sub('[.].*','',r$gene_id);stopifnot(!anyDuplicated(ens)); dimnames(m)<-list(ens,z$sample_id)
-  list(project=project,pairs=pairs,counts=m,ann=data.frame(ensembl=ens,gene_type=r$gene_type))
+  stopifnot(!anyDuplicated(r$gene_id)); dimnames(m)<-list(r$gene_id,z$sample_id)
+  list(project=project,pairs=pairs,counts=m,ann=data.frame(gencode_id=r$gene_id,gene_type=r$gene_type))
 }
 
 # Центрированный нормированный ранг u = (r - 1)/(m - 1) - 0.5 внутри образца по общей вселенной белок-кодирующих генов
@@ -37,10 +37,11 @@ hsp_rank_matrix <- function(x, prior_count = 2) {
   y <- DGEList(counts = x$counts)
   grp <- factor(rep(c('tumor', 'adjacent'), each=nrow(x$pairs)))
   k<-filterByExpr(y,group=grp); y<-normLibSizes(y[k,,keep.lib.sizes=FALSE])
-  coding<-x$ann$ensembl[k & x$ann$gene_type=='protein_coding']
+  coding<-x$ann$gencode_id[k & x$ann$gene_type=='protein_coding']
   lcpm <- cpm(y, log=TRUE, prior.count=prior_count)[coding,,drop=FALSE]
   m <- length(coding)
   u <- apply(cpm(y,log=FALSE)[coding,,drop=FALSE], 2, function(v) (rank(v, ties.method = 'average') - 1) / (m - 1) - 0.5)
+  ids<-sub('\\.[0-9]+$','',coding);stopifnot(!anyDuplicated(ids));rownames(u)<-rownames(lcpm)<-ids
   panel<-fread('data/panels/panel_HSP.tsv'); fam<-split(panel[family!='HSF',ensembl_id],panel[family!='HSF',family])
   s<-fread('results/tables/HSP_Paired_TCGA/tcga_score_samples.tsv'); id<-x$project; s<-s[project==id]; check<-rowMeans(vapply(fam,function(g)colMeans(u[intersect(g,rownames(u)),,drop=FALSE]),numeric(ncol(u))))
   stopifnot(max(abs(check-s$HSP_family_balanced[match(colnames(u),s$sample_id)]))<1e-10)

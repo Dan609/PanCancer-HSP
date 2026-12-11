@@ -6,9 +6,10 @@ Pan-cancer анализ транскрипции белков теплового
 
 - Панель HSP v0.1 (108 генов) находится в `data/panels/`.
 - Скрипты и результаты парного TCGA и внешних сравнений Toil/GTEx перенесены в `scripts/` и `results/tables/`. См. [команды запуска из PanCancer-HSP](docs/reproduce_hsp_pipeline.md).
-- Скрипты `HSP03`/`HSP04` в этом репозитории — альтернативная реализация (DESeq2, z-score); не запускались и не сверены с результатами основного проекта.
-- `HSP05`–`HSP10` — черновики, написанные до решений этапа 2; перед использованием адаптировать под парный дизайн и ранговые показатели.
-- Сравнения Toil/GTEx выполнены для THCA/LIHC и расширения (включая GBM). Рисунки и [легенды](manuscript/figures/HSP_Figure_and_Table_Legends.md) — в `manuscript/figures/`. Анализ чувствительности к чистоте опухоли, составу ткани и ишемии остаётся открытым.
+- Внешние сравнения Toil/GTEx выполнены для THCA/LIHC и расширения (включая GBM). [Легенды основного этапа](manuscript/figures/HSP_Figure_and_Table_Legends.md).
+- HSP05–10 переработаны и запущены на валидированных входах B10/B12, без HSP03/04. [Методы и запуск](docs/methods/hsp05_10.md) · [Легенды HSP05–10](manuscript/figures/HSP05_10_Figure_and_Table_Legends.md).
+- Проверка CPE выполнена на доступных парах. Уточнение состава ткани, ишемия, независимая валидация и BayesPrism остаются открытыми.
+- HSP11/12 добавлены и выполнены: парный тест коэкспрессии восьми семейств и воспроизводимая сборка активов рукописи. [Методы и запуск](docs/methods/hsp11_chaperome_network.md).
 
 ## Исследовательские вопросы
 
@@ -25,7 +26,9 @@ Pan-cancer анализ транскрипции белков теплового
 
 **Показатели (раздельно).** HSP-score — среднее восьми семейств с равным весом (шаперонные гены без HSF); HSF1-response — 10 генов, аннотированных в Reactome; ER/UPR — полный набор Hallmark Unfolded Protein Response. Значения — относительные сдвиги рангов внутри когорты, а не кратности; уровни между тканями не объединять. Парные t-тесты, BH по 45 сравнениям показатель × когорта.
 
-**Устойчивость.** Знаковый ранговый критерий Уилкоксона; исключение по одной паре. Запланировано: исключение по одному семейству, чувствительность к чистоте опухоли (CPE) и составу ткани, внешнее сравнение с GTEx (сначала THCA и LIHC, единая обработка TCGA и GTEx), выживаемость (Cox, RMST, мета-анализ), связь с микроокружением и осью Rho/PP2A.
+**Устойчивость.** Уилкоксон и исключение по одной паре; HSP06 сравнивает те же опухоли с парной нормалью и GTEx внутри Toil, а в исходном TCGA оценивает ΔHSP при CPE ≥0,8 с сохранением нормали каждого пациента. HSP07 проверяет чувствительность генных категорий к порогам log₂FC и доле когорт; согласие контролей не фильтрует первичную DE.
+
+**Дополнительные ассоциации.** TCGA-CDR OS: Cox на 1 SD опухолевого Toil HSP-score, нескорректированный и с доступными ковариатами; KM как иллюстрация, проверка PH, RMST при общем τ = 5 лет, Cox до/после 2 лет, исследовательский REML. TME: пилот THCA/LIHC/LUAD, ssGSEA по рабочему GMT и корреляции с поправкой на CPE; не деконволюция. [Подробные методы](docs/methods/hsp05_10.md).
 
 **Ограничения интерпретации.** Прилежащая норма не равна здоровой ткани. Bulk-показатели не доказывают активность HSF1, активацию конкретной ветви UPR или опухолево-клеточное происхождение сигнала.
 
@@ -43,20 +46,20 @@ PanCancer-HSP/
 │   ├── gdc
 │   ├── panels/   # панели генов (в Git)
 │   │   ├── README.md
-│   │   ├── panel_HSP.gmt   # наборы генов, 16 шт. (копировать)
-│   │   └── panel_HSP.tsv   # панель v0.1 из основного проекта (копировать)
+│   │   ├── panel_HSP.gmt
+│   │   ├── panel_HSP.tsv
+│   │   ├── panel_HSP_critical.tsv
+│   │   └── tme_signatures_exploratory.gmt
 │   ├── processed
 │   ├── raw
 │   └── recount3
 ├── docs/
-│   ├── decisions_stage2.md
-│   ├── literature
-│   ├── literature_consensus.md
-│   ├── manuscript_outline.md
-│   ├── methods
-│   ├── notes/
-│   │   └── lab_notebook.md
-│   └── stage2_results.md
+│   ├── reproduce_hsp_pipeline.md
+│   ├── gtex_external_arm.md
+│   ├── gtex_extension.md
+│   ├── methods/hsp05_10.md
+│   ├── literature/
+│   └── notes/
 ├── manuscript/   # рукопись (в Git)
 │   ├── drafts/
 │   │   └── manuscript_skeleton.md
@@ -77,36 +80,30 @@ PanCancer-HSP/
 │   ├── logs
 │   ├── objects
 │   ├── qc
-│   └── tables
+│   ├── tables                # парный TCGA и Toil
+│   ├── hsp_followup/         # figures, tables, objects, logs, cache
+│   └── hsp_network/          # HSP11: парная коэкспрессия
 ├── scripts/
-│   ├── HSP01_panel_qc.R
-│   ├── HSP02_tcga_download.R
-│   ├── HSP03_de_tumor_vs_normal.R   # альтернативная реализация (DESeq2)
-│   ├── HSP04_hsp_score.R   # альтернативная реализация (z-score)
-│   ├── HSP05_heatmap_hsp_score.R   # planned
-│   ├── HSP06_control_sensitivity.R   # planned
-│   ├── HSP07_volcano_tables.R   # planned
-│   ├── HSP08_survival.R   # planned
-│   ├── HSP09_rmst_timevarying.R   # planned
-│   ├── HSP10_hsp_tme_rho_axis.R   # planned
-│   └── utils
-└── setup_project.R   # этот скрипт
+│   ├── A04, A07–A08          # подготовка GDC/Toil
+│   ├── B09–B17               # основной анализ и рисунки
+│   ├── HSP05–HSP10           # дополнительные анализы
+│   ├── archive/              # исходные HSP05–10
+│   └── utils/                # общие функции
+└── setup_project.R
 ```
 
 ## Скрипты
 
 | Скрипт | Назначение | Статус |
 |---|---|---|
-| `HSP01_panel_qc.R` | Проверка панели, сопоставление Ensembl ID | в репозитории |
-| `HSP02_tcga_download.R` | Загрузка STAR-counts из GDC | в репозитории |
-| `HSP03_de_tumor_vs_normal.R` | Парная DE (DESeq2), альтернативная реализация | в репозитории, не запускался |
-| `HSP04_hsp_score.R` | HSP-, HSF1-, ER/UPR-показатели (z-score), альтернативная реализация | в репозитории, не запускался |
-| `HSP05_heatmap_hsp_score.R` | Heatmap показателей и семейств | planned |
-| `HSP06_control_sensitivity.R` | GTEx и чистота опухоли | planned |
-| `HSP07_volcano_tables.R` | Вулкан-плоты, сводные таблицы | planned |
-| `HSP08_survival.R` | Cox, KM, мета-анализ | planned |
-| `HSP09_rmst_timevarying.R` | RMST, зависящие от времени эффекты | planned |
-| `HSP10_hsp_tme_rho_axis.R` | Связь с микроокружением и осью Rho/PP2A | planned |
+| `HSP05_heatmap_hsp_score.R` | Heatmap rank-score и семейств | выполнено |
+| `HSP06_control_sensitivity.R` | Toil-референсы и парный CPE-анализ | выполнено |
+| `HSP07_volcano_tables.R` | Вулканы, таблицы и сетка порогов | выполнено |
+| `HSP08_survival.R` | TCGA-CDR OS, Cox, KM, мета-анализ | выполнено, разведочно |
+| `HSP09_rmst_timevarying.R` | RMST, остатки Шёнфельда, Cox по периодам | выполнено, разведочно |
+| `HSP10_hsp_tme_rho_axis.R` | ssGSEA, CPE и Rho/PP2A | пилот в трёх когортах |
+| `HSP11_chaperome_network.R` | Парная коэкспрессия семейств, бутстрэп и чувствительность | выполнено, 614 пар |
+| `HSP12_manuscript_assets.py` | Отбор изображений, извлечение страниц и таблица ключевых транскриптов | выполнено |
 | `A04`, `B09`–`B11` | Манифест, панель, парная DE, показатели и чувствительность | `scripts/`; STAR-counts читаются из общего хранилища |
 | `A07`–`A08`, `B12`–`B14` | Извлечение и анализ Toil/GTEx | `scripts/`; сохранённые входы в `data/external/` |
 | `B15`–`B17` | Визуализация парного TCGA и Toil/GTEx | `scripts/`; повторный экспорт в `results/figures/HSP/` |
@@ -121,8 +118,11 @@ flowchart TD
   B --> E["Три показателя<br/>HSP, HSF1, ER/UPR"]
   C --> D["Таблицы, heatmap, volcano"]
   E --> F["Чувствительность<br/>Wilcoxon, leave-one-pair-out<br/>B11"]
-  F --> G["Планируется: чистота, состав ткани,<br/>исключение семейств"]
-  B --> H["Планируется: GTEx<br/>THCA, LIHC"]
+  F --> G["HSP06: чувствительность к CPE"]
+  B --> H["Toil: GTEx и парный bridge"]
+  H --> G
+  H --> K["HSP08–10: survival/RMST/TME (разведочно)"]
+  K --> M
   D --> M["Рукопись<br/>manuscript/"]
   F --> M
   G --> M
@@ -139,7 +139,7 @@ cd PanCancer-HSP
 Rscript setup_project.R      # создаёт структуру, если чего-то не хватает
 ```
 
-Затем откройте `PanCancer-HSP.Rproj` в RStudio. Панель (`panel_HSP.tsv`, `panel_HSP.gmt`) скопируйте из основного проекта в `data/panels/`.
+Для локального запуска см. [основной пайплайн](docs/reproduce_hsp_pipeline.md) и [HSP05–10](docs/methods/hsp05_10.md). Локальные данные и результаты, исключённые из Git, не появляются после одного `git clone`.
 
 ## Воспроизводимость
 

@@ -32,7 +32,8 @@ coh <- function(z)rbindlist(lapply(c(FALSE,TRUE),function(a)fitone(z,a)))
 ct <- d[,coh(.SD),by=cancer]; ct[,`:=`(q=fdr(P),q_PH=fdr(p_PH)),by=model]; write_tab(ct,'HSP08_cox_score')
 po <- ct[,meta(logHR,SE^2),by=model]
 # Exploratory small-study asymmetry diagnostic; cancer types are not a literature sample.
-eg <- ct[,.(egger_P=if(.N>=10)tryCatch(metafor::regtest(logHR,vi=SE^2,model='rma',predictor='sei')$pval,error=function(e)NA_real_)else NA_real_),by=model]
+egger <- function(z) if(nrow(z)>=10L)metafor::regtest(z$logHR,vi=z$SE^2,model='rma',predictor='sei')$pval else NA_real_
+eg <- rbindlist(lapply(split(ct,by='model'),function(z)data.table(model=z$model[1],egger_P=egger(z))))
 po[,egger_P:=eg$egger_P[match(model,eg$model)]]
 po[,`:=`(HR=exp(estimate),HR_lo=exp(lo),HR_hi=exp(hi))]; write_tab(po,'HSP08_pooled')
 lo <- ct[,rbindlist(lapply(cancer,function(j){m<-meta(logHR[cancer!=j],SE[cancer!=j]^2,4); if(!is.null(m))m[,excluded:=j]; m})),by=model]; write_tab(lo,'HSP08_leave_one_out')

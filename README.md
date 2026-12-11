@@ -75,6 +75,7 @@ Values below are taken from the current manuscript draft and are subject to chan
 | Purity sensitivity | 11 of 12 evaluable cohorts keep the direction of the HSP shift at CPE >= 0.8 |
 | Coordination network | lower mean cross-family connectivity in tumors (614 pairs, 12 cohorts); HSPA-HSPC and HSPA-HSPD/HSPE coordination increased |
 | Survival (exploratory) | pooled adjusted HR per SD of HSP score 1.10 (95% CI 1.01-1.21; 9 cohorts), fragile to cohort exclusion |
+| Gene-level topology and PCA (pilot, exploratory) | BRCA, KIRC, LUAD (109, 72, 52 pairs): paired-blocked PERMANOVA R2 of 0.167-0.251 (199 permutations, P at the resolution floor of 0.005); KIRC modularity shift at 10% edge density negative in all three analysis branches (-0.168, -0.168, -0.213). Descriptive only; full run pending |
 
 ## Study design
 
@@ -90,12 +91,14 @@ flowchart TD
   H --> G["Control and purity sensitivity<br/>HSP06"]
   F --> G
   E --> N["Family coordination network<br/>HSP11"]
+  E --> Q["Gene-level topology and PCA<br/>HSP13, HSP14 (pilot)"]
   H --> K["Survival, RMST, TME pilot<br/>HSP08-HSP10 (exploratory)"]
   D --> M["Manuscript assets<br/>HSP12, manuscript/"]
   F --> M
   G --> M
   H --> M
   N --> M
+  Q --> M
   K --> M
 ```
 
@@ -245,6 +248,33 @@ where "high" is strictly above the cohort median. Cox models are also fitted sep
 
 Every reported FDR statement names its BH family. The primary gene-level family is all tested panel gene-cohort combinations of primary cohorts. The primary score family is the 45 score-cohort tests. External pilot (12) and extension (66) score families, bridge tests, purity tests, survival, RMST and microenvironment models are corrected separately. Exploratory cohorts do not enter primary families.
 
+### 10. Gene-level coexpression topology and ordination (HSP13, HSP14; pilot)
+
+**Coexpression graphs.** For the panel genes, Spearman correlations across patients on the centered ranks $u_{gs}$ give a matrix $R^{(a)}$ for each condition $a\in\{T,A\}$. To remove dependence on the overall level of correlation, an unweighted graph keeps the strongest fraction $q$ of positive edges (default $q=0.10$) in each condition, so that edge density is matched. Graph metrics include modularity of Louvain communities,
+
+$$
+Q=\frac{1}{2M}\sum_{i,j}\left(A_{ij}-\frac{k_ik_j}{2M}\right)\delta(c_i,c_j),
+$$
+
+with $M$ edges and degrees $k_i$, together with transitivity, mean clustering, largest-component fraction, mean path length, family assortativity and degree centralization. The effect is $\Delta_\theta=\theta^{(T)}-\theta^{(A)}$ for each metric $\theta$.
+
+**Inference.** Intervals come from a patient-paired bootstrap (patients resampled with both specimens). A second, weaker null swaps tumor and adjacent labels within each pair with probability $1/2$; its $p$-value
+
+$$
+p=\frac{1+\#\{b:|\Delta^{*}_{b}|\ge|\Delta_{\mathrm{obs}}|\}}{B+1}
+$$
+
+tests exchangeability of the two tissues, which is a stronger hypothesis than equality of correlation matrices, and its smallest attainable value is $1/(B+1)$. The bootstrap interval is therefore the primary inference.
+
+**Ordination.** The standardized panel matrix (samples $\times$ genes) is analyzed by PCA. Condition separation uses a PERMANOVA on Euclidean distances with condition labels permuted within patient blocks; with $a=2$ groups and $N$ samples,
+
+$$
+R^2=\frac{SS_{\mathrm{cond}}}{SS_{\mathrm{total}}},\qquad
+F=\frac{SS_{\mathrm{cond}}/(a-1)}{SS_{\mathrm{res}}/(N-a)}.
+$$
+
+PCA of the paired differences $D_{ig}=u_{g,T,i}-u_{g,A,i}$ (centered) describes heterogeneity of the tumor-minus-adjacent shift between patients. A descriptive CPE sensitivity reports the fractional reduction of total variance of $D$ after residualizing on the CPE rank, $1-\operatorname{Var}(D^{\perp})/\operatorname{Var}(D)$. This is not a CPE-adjusted PERMANOVA. None of these quantities tests the family-level network of Section 7, and none shows physical rewiring of an interaction network.
+
 ---
 
 ## Technology stack
@@ -256,7 +286,7 @@ Every reported FDR statement names its BH family. The primary gene-level family 
 | Data access | `TCGAbiolinks`, `SummarizedExperiment`, GDC STAR-counts, UCSC Xena Toil |
 | Scores and signatures | base R ranks, `GSVA` (ssGSEA, exploratory), MSigDB Hallmark, Reactome |
 | Survival and meta-analysis | `survival`, `survRM2`, `metafor` (REML, Knapp-Hartung) |
-| Networks and graphics | `igraph`, `ggplot2`, `ComplexHeatmap` |
+| Networks, ordination, graphics | `igraph`, `vegan`, `permute`, `ggplot2`, `ComplexHeatmap` |
 | Project plumbing | `here`, `readr`, `dplyr`, `tidyr`, central `00_config.R` |
 | Manuscript | LaTeX, BibTeX (`manuscript/references/references.bib`), Mermaid diagrams |
 | Version control | Git and GitHub; `sessionInfo()` written to `results/logs/` |
@@ -286,11 +316,13 @@ PanCancer-HSP/
 ├── results/                    # generated outputs (not tracked)
 │   ├── tables/, figures/, logs/, objects/, qc/
 │   ├── hsp_followup/           # HSP05-HSP10 outputs
-│   └── hsp_network/            # HSP11 outputs
+│   ├── hsp_network/            # HSP11 outputs
+│   ├── HSP13/                  # gene-level coexpression pilot outputs
+│   └── HSP14/                  # PCA and PERMANOVA pilot outputs
 └── scripts/
     ├── A04, A07, A08           # GDC and Toil preparation
     ├── B09-B17                 # panel, paired DE, scores, Toil/GTEx, figures
-    ├── HSP05-HSP12             # follow-up analyses and manuscript assets
+    ├── HSP05-HSP14             # follow-up analyses and manuscript assets
     ├── archive/
     └── utils/                  # shared functions
 ```
@@ -314,7 +346,8 @@ PanCancer-HSP/
 | `HSP10_hsp_tme_rho_axis.R` | ssGSEA, CPE adjustment, Rho/PP2A marker pilot | done, 3-cohort pilot |
 | `HSP11_chaperome_network.R` | Paired family-level coordination network | done, 614 pairs |
 | `HSP12_manuscript_assets.py` | Manuscript figure/table assembly | done |
-| `HSP13`, `HSP14` (gene-level coexpression topology, PCA) | Proposed extensions | planned, not yet run |
+| `HSP13_gene_coexpression_topology.R` | Gene-level coexpression topology: paired bootstrap, label-swap test, CPE-complete and CPE-adjusted branches | pilot done (BRCA, KIRC, LUAD); full run pending |
+| `HSP14_pca_hsp.R` | PCA, paired-blocked PERMANOVA, PCA of paired differences, descriptive CPE sensitivity | pilot done (BRCA, KIRC, LUAD); full run pending |
 
 ## Quick start
 
@@ -324,7 +357,7 @@ cd PanCancer-HSP
 Rscript setup_project.R      # creates missing directories
 ```
 
-Edit `00_config.R` only if your data live elsewhere (all scripts read paths from `cfg`). Then follow [`docs/reproduce_hsp_pipeline.md`](docs/reproduce_hsp_pipeline.md) for the main pipeline, [`docs/methods/hsp05_10.md`](docs/methods/hsp05_10.md) for HSP05-HSP10, and [`docs/methods/hsp11_chaperome_network.md`](docs/methods/hsp11_chaperome_network.md) for HSP11. Large inputs and generated results are excluded from Git, so a plain clone does not contain them.
+Edit `00_config.R` only if your data live elsewhere (all scripts read paths from `cfg`). Then follow [`docs/reproduce_hsp_pipeline.md`](docs/reproduce_hsp_pipeline.md) for the main pipeline and the HSP13/HSP14 pilot commands, [`docs/methods/hsp05_10.md`](docs/methods/hsp05_10.md) for HSP05-HSP10, and [`docs/methods/hsp11_chaperome_network.md`](docs/methods/hsp11_chaperome_network.md) for HSP11. Large inputs and generated results are excluded from Git, so a plain clone does not contain them.
 
 ## Data provenance and availability
 
@@ -336,7 +369,7 @@ Edit `00_config.R` only if your data live elsewhere (all scripts read paths from
 | TCGAbiolinks CPE | Tumor purity | Matched by the first 15 barcode characters |
 | MSigDB Hallmark, Reactome | Gene sets | Snapshots and membership recorded in the manuscript appendix |
 
-Raw counts, participant-level exports and analytic caches are not redistributed in this repository.
+Raw STAR counts are not tracked in this repository. Some derived tables in the private repository currently contain TCGA sample barcodes. The public release will be a separate archive of verified code and aggregated tables without patient-level identifiers and without the history of this private repository.
 
 ## Interpretation limits
 
@@ -345,6 +378,7 @@ Raw counts, participant-level exports and analytic caches are not redistributed 
 - Rank scores are relative; "lower" can mean that other transcripts rose.
 - Survival, purity and microenvironment analyses are exploratory; non-discovery is not equivalence.
 - Several external contrasts share TCGA tumors or GTEx donors and are not independent replications.
+- Gene-level topology and ordination results (HSP13, HSP14) are descriptive pilots in three cohorts. Label-swap p-values test exchangeability of tumor and adjacent profiles and do not isolate differences in correlation structure. Differences in rank correlations are not evidence of physical rewiring of an interaction network.
 
 ## Status and roadmap
 
@@ -353,9 +387,11 @@ Last updated 2026-12-12.
 - [x] Panel v0.1 and paired TCGA analysis (15 primary and 2 exploratory cohorts)
 - [x] Toil/GTEx pilot and extension (12 references, including GBM Cortex and BA9)
 - [x] Purity, survival, RMST, microenvironment pilot and family-level network
-- [ ] Gene-level coexpression topology and PCA extension (`HSP13`, `HSP14`) with purity-adjusted sensitivity
+- [x] Gene-level coexpression topology and PCA pilots (`HSP13`, `HSP14`) in BRCA, KIRC and LUAD
+- [ ] Full `HSP13`/`HSP14` run in all cohorts with at least 25 pairs, at least 999 bootstrap and permutation replicates, and one pre-specified primary metric
 - [ ] Verification of manuscript references and GTEx release used by the Toil snapshot
 - [ ] Independent glioma validation cohorts (CGGA, Rembrandt/GLASS), cell-type-resolved validation
+- [ ] Remove or pseudonymize TCGA barcodes in tables intended for public release
 - [ ] Public release (tag and archived DOI) and final data-availability statement
 
 ## Citation, license, contact

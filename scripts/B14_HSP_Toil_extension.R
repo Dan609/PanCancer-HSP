@@ -3,7 +3,7 @@
 suppressPackageStartupMessages(library(data.table))
 a <- commandArgs(TRUE); stopifnot(length(a)==3L); dir.create(a[2],recursive=TRUE,showWarnings=FALSE); dir.create(a[3],recursive=TRUE,showWarnings=FALSE)
 inputs <- list.dirs(a[1],recursive=FALSE,full.names=TRUE); stopifnot(length(inputs)>0)
-rr <- file.path(a[2],basename(inputs)); runner <- '01_Scripts/TrackB_Panels/B12_HSP_Toil_GTEx.R'
+rr <- file.path(a[2],basename(inputs)); runner <- 'scripts/B12_HSP_Toil_GTEx.R'
 for(i in seq_along(inputs)) {
   expected <- file.path(rr[i],c('toil_hsp_gene_contrasts.tsv','toil_hsp_score_contrasts.tsv','toil_hsp_scores_by_sample.tsv','toil_hsp_qc.tsv','toil_hsp_provenance.txt'))
   if(!all(file.exists(expected))) {

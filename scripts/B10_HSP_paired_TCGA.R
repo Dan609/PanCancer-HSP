@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Run at repo root: Rscript --vanilla 01_Scripts/TrackB_Panels/B10_HSP_paired_TCGA.R INVENTORY_DIR UPR_GMT OUTPUT_DIR [PROJECT ...]
+# Run at repo root: Rscript --vanilla scripts/B10_HSP_paired_TCGA.R INVENTORY_DIR UPR_GMT OUTPUT_DIR [PROJECT ...]
 suppressPackageStartupMessages({library(data.table); library(edgeR)})
 setDTthreads(2)
 args <- commandArgs(TRUE)
@@ -8,7 +8,9 @@ manifest <- fread(file.path(args[1], 'tcga_file_sample_manifest.tsv'))
 inv <- fread(file.path(args[1], 'tcga_paired_cohort_inventory.tsv'))
 upg <- strsplit(readLines(args[2],warn=FALSE), '\t', fixed=TRUE)[[1L]]
 stopifnot(upg[1]=='HALLMARK_UNFOLDED_PROTEIN_RESPONSE', length(upg)>80, !anyDuplicated(upg[-(1:2)]))
-panel <- fread('06_Data/panels/panel_HSP.tsv')
+panel_path <- 'data/panels/panel_HSP.tsv'
+panel <- fread(panel_path)
+star_root <- Sys.getenv('HSP_STAR_ROOT',unset=file.path(dirname(normalizePath('.')),'PanCancerRPK'))
 proj <- inv[unambiguous_pairs>=5,project]
 if(length(args)>3) { stopifnot(all(args[-(1:3)] %chin% proj)); proj <- args[-(1:3)] }
 out <- args[3]; dir.create(out, recursive=TRUE, showWarnings=FALSE)
@@ -18,6 +20,8 @@ strip <- function(x) sub('\\.[0-9]+$','',x)
 norm_rank <- function(x) (rank(x, ties.method='average')-1)/(length(x)-1)-.5
 fit_cohort <- function(p) {
   m <- manifest[project==p & pair_selected==1L & status=='ok'][order(case_id, sample_type)]
+  m[startsWith(file_path,'06_Data/'),file_path:=file.path(star_root,file_path)]
+  if(any(!file.exists(m$file_path))) stop('Missing STAR files; set HSP_STAR_ROOT to the directory containing 06_Data. Example: ',m$file_path[!file.exists(m$file_path)][1L])
   m[, condition := factor(ifelse(sample_type=='Primary Tumor','tumor','normal'), levels=c('normal','tumor'))]
   stopifnot(all(table(m$case_id, m$condition)==1L), !anyDuplicated(m$file_id), identical(unname(tools::md5sum(m$file_path)),m$md5))
   np <- uniqueN(m$case_id); tier <- if(np>=10L) 'primary' else 'exploratory'
@@ -84,7 +88,7 @@ de <- comb('de'); st <- comb('tests')
 de[tier=='primary', FDR_HSP_primary_pan := p.adjust(PValue,'BH')]
 st[tier=='primary', FDR_score_primary_pan := p.adjust(PValue,'BH')]
 fwrite(de,outputs[1],sep='\t',na='NA'); fwrite(comb('sc'),outputs[2],sep='\t',na='NA'); fwrite(st,outputs[3],sep='\t',na='NA'); fwrite(comb('qc'),outputs[4],sep='\t',na='NA')
-inputs <- c(file.path(args[1],c('tcga_file_sample_manifest.tsv','tcga_paired_cohort_inventory.tsv')),args[2],'06_Data/panels/panel_HSP.tsv')
+inputs <- c(file.path(args[1],c('tcga_file_sample_manifest.tsv','tcga_paired_cohort_inventory.tsv')),args[2],panel_path)
 writeLines(c(paste('Projects:',paste(proj,collapse=' ')), 'Primary reporting threshold >=10 pairs; exploratory 5-9; neither guarantees power.',
              'Raw unstranded counts; patient fixed effects; limma-voom with robust empirical Bayes; edgeR TMM; whole-transcriptome mean-variance estimation.',
              'Scores: centered normalized within-sample gene ranks, fixed filtered protein-coding universe within project; compare paired differences within projects only.',

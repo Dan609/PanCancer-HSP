@@ -8,15 +8,14 @@ main <- function() {
   pkgs <- c("here", "readr", "jsonlite")
   missing <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly=TRUE)]
   if (length(missing)) stop("Установите пакеты: ", paste(missing, collapse=", "))
-  here::i_am("01_Scripts/TrackB_Panels/B09_build_HSP_panel.R")
-  cfg_path <- here::here("00_Master", "00config.R")
-  if (!file.exists(cfg_path)) stop("Конфигурация не найдена: ", cfg_path)
-  cfg <- new.env(); sys.source(cfg_path, envir=cfg)
-  src <- Sys.getenv("HSP_REFERENCE_DIR"); snapshot <- Sys.getenv("HSP_REFERENCE_DATE")
+  here::i_am("scripts/B09_build_HSP_panel.R")
+  src <- Sys.getenv("HSP_REFERENCE_DIR", here::here("data", "external", "HSP_reference_snapshots"))
+  snapshot <- Sys.getenv("HSP_REFERENCE_DATE", "2026-12-11")
   if (!dir.exists(src) || !grepl("^\\d{4}-\\d{2}-\\d{2}$", snapshot)) stop("Задайте HSP_REFERENCE_DIR и HSP_REFERENCE_DATE (YYYY-MM-DD)")
   filenames <- c("hgnc.tsv", "hgnc_groups.tsv", "uniprot.tsv", "kegg.tsv", "hsf.gmt", "hsfreg.gmt", "atten.gmt", "upr.gmt", "reactome_products.json", "gencode26.gtf.gz", "toil_probe.tsv")
   paths <- setNames(file.path(src, filenames), filenames)
-  index <- cfg$HSP_PANEL_INDEX; out <- Sys.getenv("HSP_PANEL_OUTPUT_DIR", unset=cfg$HSP_PANEL_DIR)
+  index <- here::here("data", "gdc", "tcga_file_index.tsv")
+  out <- Sys.getenv("HSP_PANEL_OUTPUT_DIR", unset=here::here("data", "panels"))
   if (!all(file.exists(c(paths, index)))) stop("Не найдены входы: ", paste(c(paths,index)[!file.exists(c(paths,index))], collapse=", "))
   tab <- function(f, ...) readr::read_tsv(f, col_types=readr::cols(.default=readr::col_character()), progress=FALSE, ...)
   split_words <- function(x) strsplit(x, " ", fixed=TRUE)[[1L]]
@@ -99,7 +98,8 @@ main <- function() {
   if (!file.exists(f)) {
     rel <- sub("^.*?/06_Data/","06_Data/",f,perl=TRUE)
     if (!startsWith(rel,"06_Data/")) stop("Невозможно восстановить относительный путь к STAR-counts")
-    f <- here::here(rel)
+    star_root <- Sys.getenv("HSP_STAR_ROOT", unset=file.path(dirname(here::here()), "PanCancerRPK"))
+    f <- file.path(star_root,rel)
   }
   if (!file.exists(f) || !grepl("GENCODE v36", readLines(f,n=1L))) stop("Ожидался локальный STAR-файл GENCODE v36")
   t <- tab(f,skip=1); ti <- match(d$ensembl_id,strip(t$gene_id))

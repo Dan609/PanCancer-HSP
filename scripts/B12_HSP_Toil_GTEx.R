@@ -8,7 +8,8 @@ fo <- function(s) file.path(a[2],s)
 dir.create(a[2],recursive=TRUE,showWarnings=FALSE)
 outs <- c('toil_hsp_gene_contrasts.tsv','toil_hsp_score_contrasts.tsv','toil_hsp_scores_by_sample.tsv','toil_hsp_qc.tsv','toil_hsp_provenance.txt')
 stopifnot(!any(file.exists(fo(outs))))
-p <- fread('06_Data/panels/panel_HSP.tsv')
+panel_path <- 'data/panels/panel_HSP.tsv'
+p <- fread(panel_path)
 f <- fread(fi('toil_features.tsv'))
 m <- fread(fi('toil_sample_manifest.tsv'))[unique_donor_group==1L]
 x <- fread(fi('toil_expression.tsv.gz'),check.names=FALSE)
@@ -78,7 +79,7 @@ if(all(names(contr) %chin% names(w))) {
   stopifnot(all(er[is.finite(er)]<1e-12))
 }
 for(j in 1:4) fwrite(parts[[j]],fo(outs[j]),sep='\t',na='NA')
-inputs <- c(fi(c('toil_expression.tsv.gz','toil_features.tsv','toil_sample_manifest.tsv','toil_extraction_provenance.txt')),'06_Data/panels/panel_HSP.tsv')
+inputs <- c(fi(c('toil_expression.tsv.gz','toil_features.tsv','toil_sample_manifest.tsv','toil_extraction_provenance.txt')),panel_path)
 writeLines(c('Toil (2016-09-03), log2(TPM+0.001); no merge with GDC counts and no source correction.',
              'One sample per donor within group; ambiguous GTEx donor/tissue units excluded. Cross-source tests: Welch, no covariate adjustment; Toil matched bridge: paired t.',
              'Fixed within-project universe: unique Toil Ensembl features, GENCODE v36 protein-coding, TPM >=1 in >=20% of one or more groups; same for all contrasts.',

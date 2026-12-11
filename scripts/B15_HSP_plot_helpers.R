@@ -3,8 +3,8 @@ suppressPackageStartupMessages({library(data.table); library(ggplot2)})
 argv <- commandArgs(trailingOnly=TRUE)
 if (length(argv)>2L) stop('Usage: Rscript SCRIPT [PROJECT_ROOT [FIGURE_OUT_DIR]]')
 root <- normalizePath(if (length(argv)) argv[1] else '.', mustWork=TRUE)
-results <- file.path(root,'07_Results')
-out <- if (length(argv)==2L) argv[2] else file.path(results,'HSP_Figures')
+results <- file.path(root,'results','tables')
+out <- if (length(argv)==2L) argv[2] else file.path(root,'results','figures','HSP')
 dir.create(out,recursive=TRUE,showWarnings=FALSE)
 load_tab <- function(folder,name) fread(file.path(results,folder,paste0(name,'.tsv')),na.strings=c('NA',''))
 score_names <- c(HSP_family_balanced='Family-balanced HSP',HSF1_curated='HSF1-response',ER_UPR_Hallmark='Hallmark ER/UPR')
@@ -13,7 +13,7 @@ score_factor <- function(x) {stopifnot(all(x %in% score_ids)); factor(x,levels=s
 score_cols <- setNames(c('#0072B2','#D55E00','#009E73'),unname(score_names))
 fdr_class <- function(q) factor(ifelse(is.na(q),'Not in BH family',ifelse(q<.05,'BH FDR < 0.05','BH FDR ≥ 0.05')),levels=c('BH FDR < 0.05','BH FDR ≥ 0.05','Not in BH family'))
 panel_genes <- function() {
-  p <- fread(file.path(root,'06_Data','panels','panel_HSP.tsv'))
+  p <- fread(file.path(root,'data','panels','panel_HSP.tsv'))
   stopifnot(!anyDuplicated(p$ensembl_id),!anyDuplicated(p$symbol)); p[order(family,symbol)]
 }
 gene_axis <- function(x){p <- panel_genes(); factor(x,levels=p$ensembl_id,labels=p$symbol)}

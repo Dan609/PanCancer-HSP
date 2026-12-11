@@ -58,14 +58,18 @@ def export(path, fields, rows):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--root', type=Path, default=Path.cwd())
+    p.add_argument('--root', type=Path, default=Path.cwd(), help='PanCancer-HSP root')
+    p.add_argument('--star-root', type=Path, help='Shared directory containing 06_Data (default: sibling PanCancerRPK)')
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--cache', type=Path, required=True)
     a = p.parse_args()
     root = a.root.resolve()
     a.cache.mkdir(exist_ok=True, parents=True)
     a.out.mkdir(exist_ok=True, parents=True)
-    with (root/'06_Data/tcga_file_index.tsv').open() as f:
+    star_root = (a.star_root or root.parent/'PanCancerRPK').resolve()
+    if not (star_root/'06_Data').is_dir():
+        p.error(f'STAR directory missing: {star_root}/06_Data; supply --star-root')
+    with (root/'data/gdc/tcga_file_index.tsv').open() as f:
         idx = [r for r in csv.DictReader(f, delimiter='\t') if r['data_type'] == 'STAR_counts']
     assert idx and all(UUID.fullmatch(r['uuid']) for r in idx)
     hits = {h['file_id']: h for h in fetch(sorted({r['uuid'] for r in idx}), a.cache)}
@@ -73,7 +77,7 @@ def main():
     for r in idx:
         u, project = r['uuid'], r['cancer_type']
         rel = Path('06_Data', r['file_path'].split('/06_Data/',1)[1])
-        local = root/rel
+        local = star_root/rel
         row = dict(project=project, file_id=u, file_path=str(rel), md5='', case_id='', sample_id='',
                    aliquot='', sample_type='', status='ok', pair_selected=0)
         rows.append(row)

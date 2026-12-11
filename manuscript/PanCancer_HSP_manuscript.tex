@@ -1,6 +1,7 @@
 % Build from manuscript/: run pdflatex PanCancer_HSP_manuscript twice (no BibTeX required).
 % All figure files resolve through data/. Supplementary TeX inputs live in supplement/.
 \documentclass[11pt,letterpaper]{article}
+\ifdefined\pdfsuppresswarningpagegroup\pdfsuppresswarningpagegroup=1\fi
 \usepackage[T1]{fontenc}
 \usepackage[margin=0.85in]{geometry}
 \usepackage{graphicx,booktabs,longtable,amsmath,tabularx}
@@ -8,8 +9,13 @@
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{xurl}
+\usepackage{etoolbox}
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 \hypersetup{pdftitle={Chaperone transcriptional coordination and proteostasis responses in paired human tumors}}
+\makeatletter
+\patchcmd{\LT@output}{\copy\LT@foot\vss}{\copy\LT@foot\vskip 0pt plus \maxdimen minus \normalbaselineskip}{}{}
+\patchcmd{\LT@output}{\copy\LT@foot\vss}{\copy\LT@foot\vskip 0pt plus \maxdimen minus \normalbaselineskip}{}{}
+\makeatother
 \graphicspath{{data/}}
 \newcommand{\q}{\ensuremath{q<0.05}}
 \newcommand{\panel}[4]{\begin{minipage}[t]{#2}\centering\textbf{#1}\par\smallskip\includegraphics[width=\linewidth,height=#3,keepaspectratio]{#4}\end{minipage}}
@@ -50,7 +56,7 @@ The reference is a second source of uncertainty. Patient-matched adjacent tissue
 
 The epichaperome literature adds a different question: does the organization of the chaperone system change even when its average expression does not rise? Rodina and colleagues described stable, integrated chaperome networks in cancer cell lines and tumor specimens \citep{Rodina2016}. Shevtsov's theoretical Epichaperome Matrix Theory extends this idea to a hypothetical spatially polarized transport scaffold; the author explicitly notes the absence of direct experimental validation for the proposed transport system \citep{Shevtsov2026}. Bulk RNA-seq cannot test that physical model, but it can address an explicitly weaker prediction: tumors may differ from matched adjacent tissue in how chaperone families covary across patients, even if mean transcript ranks do not increase.
 
-To distinguish expression changes from changes in coordination, we proceeded in stages. First, we asked which proteostasis scores and individual transcripts changed within patients. Next, we tested how much of the apparent tumor contrast depended on the choice of reference or on estimated purity. This motivated the paired network analysis: if chaperone families are organized differently in tumors, their correlations should change on the same set of patient pairs. Finally, we asked whether the broad score carried prognostic information or reproducible associations with microenvironment markers, treating both as secondary questions.
+To distinguish expression changes from changes in coordination, we proceeded in stages. First, we asked which proteostasis scores and individual transcripts changed within patients. Next, we tested how much of the apparent tumor contrast depended on the choice of reference or on estimated purity. We then asked whether signed correlations among family scores differed between tumor and adjacent tissue on the same set of pairs. A separate exploratory supplement asks whether strong positive gene-level associations form more or less modular graphs and, independently, how multivariate rank profiles differ within patients (Appendix~\ref{app:hsp1314}). Neither question tests physical interactions. Finally, we asked whether the broad score carried prognostic information or showed associations with microenvironment markers, treating both as secondary questions.
 
 \section{Materials and methods}
 
@@ -246,7 +252,7 @@ The next validation should use region- and procurement-aware controls, cell-type
 The main result is a selective shift in transcript coexpression: the mean signed correlation across chaperone families was lower in the paired cohort set, yet HSP70-family associations with HSP90 and mitochondrial chaperonins became more positive while several small-HSP edges weakened. At the same time, ER/UPR transcript ranks generally rose, canonical HSF1-response ranks generally fell, and broad HSP ranks moved in either direction. External controls expanded coverage, especially for GBM, but changed the comparison and cannot validate the paired network. These results nominate specific tissue and family contrasts for follow-up; they do not establish epichaperome assembly, electrostatic transport, or a prognostic biomarker.
 
 \section*{Data and code availability}
-Source RNA-seq and annotations are distributed by the GDC and UCSC Xena; clinical outcome data were obtained from TCGA-CDR. The code and aggregate companion tables are versioned in the private \href{https://github.com/Dan609/PanCancer-HSP}{Dan609/PanCancer-HSP} repository; access is limited to authorized collaborators, and no public release or archive DOI has been issued. Appendix~\ref{app:data} identifies repository-relative locations. GDC STAR inputs are obtained separately from the source; the figure directory contains only rendering assets. The private repository currently contains sample-level analytic files that are not part of the proposed public supplement. Any public package must exclude these files and their Git history.
+Source RNA-seq and annotations are distributed by the GDC and UCSC Xena; clinical outcome data were obtained from TCGA-CDR. A separate archive containing analysis code, aggregate result tables, annotation files, and a SHA-256 file manifest has been prepared and checked for participant and sample barcodes and source-file UUIDs. No participant-level exports, raw expression inputs, or version-control history are included. The archive has not been publicly deposited and has no DOI. Appendix~\ref{app:data} identifies project-relative locations for the companion outputs; a full rerun requires source inputs obtained separately.
 \section*{Declarations}
 \textbf{Ethics:} Secondary analysis of consortium data; institutional determination and permitted statements to be confirmed before submission. \textbf{Related work:} D. Bobkov coauthored the cited membrane Hsp70 and glioblastoma studies \citep{Shevtsov2024,Likhomanova2025}. M. Shevtsov authored the theory that motivated the secondary transcript-network analysis \citep{Shevtsov2026}. \textbf{Competing interests, author contributions, funding, and acknowledgments:} To be confirmed by the authors.
 
@@ -289,4 +295,5 @@ Source RNA-seq and annotations are distributed by the GDC and UCSC Xena; clinica
 \renewcommand{\theHtable}{supp.\arabic{table}}
 \setcounter{figure}{0}\setcounter{table}{0}
 \input{supplement/pancancer_hsp_appendix.tex}
+\input{supplement/pancancer_hsp_exploratory.tex}
 \end{document}

@@ -6,20 +6,31 @@
 #            BiocManager::install('ComplexHeatmap')
 
 source('scripts/utils/hsp_paired_input.R')
-cfg<-list(projects=hsp_projects(c('TCGA-BRCA','TCGA-KIRC','TCGA-LUAD')),dir_res=Sys.getenv('HSP14_OUT','results/HSP14'))
+full <- Sys.getenv('HSP14_FULL','0')=='1'
+qc0 <- if(full) data.table::fread('results/hsp_network/tables/HSP11_QC.tsv') else NULL
+cfg<-list(projects=hsp_projects(if(full)qc0$project else c('TCGA-BRCA','TCGA-KIRC','TCGA-LUAD')),dir_res=Sys.getenv('HSP14_OUT',if(full)'results/HSP14_full' else 'results/HSP14'))
 suppressPackageStartupMessages({
   library(vegan); library(permute); library(ggplot2); library(ggrepel)
   library(readr); library(dplyr); library(tidyr); library(ComplexHeatmap); library(circlize)
 })
 
-par <- list(min_pairs = 10, n_perm = hsp_envint('HSP_N_PERM',199L), n_pc = 5, top_load = 8,
+par <- list(min_pairs = if(full)25 else 10, n_perm = hsp_envint('HSP_N_PERM',if(full)999L else 199L),
+            n_boot = hsp_envint('HSP_N_BOOT',if(full)999L else 199L), n_pc = 5, top_load = 8,
             exclude_family_regex = '^HSF', min_cohorts_pan = 3, seed = 42)
 set.seed(par$seed)
 dir_out <- cfg$dir_res; dir.create(dir_out, recursive = TRUE, showWarnings = FALSE)
 
 panel <- read_tsv('data/panels/panel_HSP.tsv', show_col_types = FALSE) %>%
   filter(!grepl(par$exclude_family_regex, family))
-cpe_l<-list()
+cpe_l<-list(); boot_l<-list()
+boot_summary <- function(T,A,ix){
+  X <- rbind(T[ix,,drop=FALSE],A[ix,,drop=FALSE]); v <- apply(X,2,sd); k <- v>0
+  X <- scale(X[,k,drop=FALSE]); n <- length(ix)
+  d <- X[seq_len(n),,drop=FALSE]-X[n+seq_len(n),,drop=FALSE]
+  r2 <- n*sum(colMeans(d)^2)/(2*sum(X^2))
+  ss <- svd(scale(T[ix,,drop=FALSE]-A[ix,,drop=FALSE],scale=FALSE),nu=0,nv=0)$d^2
+  c(tissue_R2=r2,dPC1_fraction=ss[1]/sum(ss))
+}
 
 var_l <- list(); shift_l <- list(); perm_l <- list(); score_l <- list(); dvar_l <- list()
 mean_delta <- list(); dload <- list(); fam_all <- character()
@@ -34,6 +45,7 @@ for (p in cfg$projects) {
     rownames(UT) <- rownames(UA) <- gp$symbol
     fam <- setNames(gp$family, gp$symbol)
     n <- ncol(UT)
+    if(full) stopifnot(n==qc0[project==p,n])
     
     # гены без вариации внутри когорты не несут информации для PCA
     keepg <- apply(cbind(UT, UA), 1, sd) > 0
@@ -71,12 +83,30 @@ for (p in cfg$projects) {
     ## Расстояния в пространстве стандартизованных rank features; эффект не отделяет
     ## сдвиг центра группы от различий дисперсии и не тестирует сетевые рёбра.
     dd <- dist(X)
-    ad <- adonis2(dd ~ patient + cond, data = meta, permutations = how(nperm = par$n_perm, blocks = meta$patient), by='margin')
-    perm_l[[p]] <- data.frame(project = p, n_pairs = n, R2 = ad['cond','R2'], F = ad['cond','F'], p = ad['cond','Pr(>F)'])
+    # Euclidean PERMANOVA after the paired blocking term: signed mean difference
+    # determines tissue SS, while within-pair SS and total SS are invariant to swaps.
+    dx <- X[seq_len(n),,drop=FALSE]-X[n+seq_len(n),,drop=FALSE]
+    signs <- matrix(sample(c(-1,1),n*par$n_perm,replace=TRUE),nrow=par$n_perm)
+    ss <- n*sum(colMeans(dx)^2)/2
+    null_ss <- rowSums((signs %*% dx)^2)/(2*n)
+    rem <- sum(dx^2)/2-ss
+    r2 <- ss/sum(X^2); Fobs <- ss/(rem/(n-1))
+    # Independently verify observed R2 and pseudo-F using vegan.
+    ad <- adonis2(dd ~ patient + cond, data=meta, permutations=0, by='terms')
+    stopifnot(isTRUE(all.equal(as.numeric(ad['cond','R2']),r2,tolerance=1e-9)),isTRUE(all.equal(as.numeric(ad['cond','F']),Fobs,tolerance=1e-9)))
+    perm_l[[p]] <- data.frame(project=p,n_pairs=n,n_genes=ncol(X),R2=r2,F=Fobs,p=(1+sum(null_ss>=ss-1e-12))/(par$n_perm+1))
+    if(full){
+      t0 <- t(UT); a0 <- t(UA)
+      stat <- boot_summary(t0,a0,seq_len(n)); stopifnot(abs(stat[1]-r2)<1e-10)
+      reps <- replicate(par$n_boot,boot_summary(t0,a0,sample.int(n,replace=TRUE)))
+      stopifnot(all(is.finite(reps)))
+      ci <- t(apply(reps,1,quantile,c(.025,.975)))
+      boot_l[[p]] <- data.frame(project=p,metric=names(stat),n_pairs=n,n_boot=par$n_boot,estimate=as.numeric(stat),ci_low=ci[,1],ci_high=ci[,2])
+    }
     
     ## (3) PCA разностей: направление и неоднородность ответа между пациентами
     cpe<-hsp_cpe(x$pairs$tumor); ok<-is.finite(cpe)
-    if(sum(ok)>=par$min_pairs && sd(cpe[ok])>0){
+    if(sum(ok)>=(if(full)15 else par$min_pairs) && sd(cpe[ok])>0){
       t0<-UT[,ok,drop=FALSE];a0<-UA[,ok,drop=FALSE]
       # Descriptive sensitivity of centered paired differences, using the same pairs and genes.
       # CPE is a tumor-derived pair-level proxy; this does not estimate adjacent purity
@@ -108,7 +138,8 @@ write_tsv(perm_all, file.path(dir_out, 'HSP14_permanova.tsv'))
 write_tsv(dvar_all, file.path(dir_out, 'HSP14_delta_pca_variance.tsv'))
 write_tsv(bind_rows(cpe_l),file.path(dir_out,'HSP14_cpe_sensitivity.tsv'))
 stopifnot(identical(as.character(shift_all$project),rep(cfg$projects,each=par$n_pc)),identical(shift_all$pc,rep(paste0('PC',seq_len(par$n_pc)),length(cfg$projects))))
-writeLines(c(paste('Permutations:',par$n_perm),paste('Seed:',par$seed),paste('Projects:',paste(cfg$projects,collapse=','))),file.path(dir_out,'HSP14_run_parameters.txt'))
+if(full) write_tsv(bind_rows(boot_l),file.path(dir_out,'HSP14_paired_bootstrap.tsv'))
+writeLines(c(paste('Permutations:',par$n_perm),paste('Bootstrap:',if(full)par$n_boot else 0L),paste('Seed:',par$seed),paste('Projects:',paste(cfg$projects,collapse=','))),file.path(dir_out,'HSP14_run_parameters.txt'))
 
 ## ---- рисунки по когортам ----
 sc_all <- sc_all %>% mutate(cancer = sub('^TCGA-', '', project)) %>% arrange(project, patient, cond)

@@ -27,7 +27,16 @@ Rscript --vanilla scripts/B11_HSP_score_sensitivity.R results/rebuild/paired
 
 ## Разведочные HSP13/HSP14
 
-Оба скрипта запускаются из корня проекта, используют манифест пар B10 и сверяют MD5 исходных STAR-файлов. Ранги пересчитываются после фильтрации и TMM, а восстановленный family-balanced HSP-score проверяется по B10. Набор пилота: BRCA, KIRC, LUAD (`HSP_PROJECTS` позволяет указать другой набор). Версии пакетов сохраняются в `sessionInfo_HSP*.txt`.
+Оба скрипта запускаются из корня проекта, используют манифест пар B10 и сверяют MD5 исходных STAR-файлов. Ранги пересчитываются после фильтрации и TMM, а восстановленный family-balanced HSP-score проверяется по B10. Набор пилота: BRCA, KIRC, LUAD (`HSP_PROJECTS` позволяет указать другой набор). По умолчанию скрипты пилота сохраняют его трёхкогортный режим. Для полного расчёта заранее фиксируется [отдельный протокол](methods/hsp13_14_full_protocol.md): двенадцать когорт HSP11 с ≥25 парами (BRCA, COAD, HNSC, KICH, KIRC, KIRP, LIHC, LUAD, LUSC, PRAD, STAD, THCA). Запуски пишут в отдельные `results/HSP13_full/` и `results/HSP14_full/`, не изменяя пилотные файлы. Сначала нужны агрегированный `HSP11_QC.tsv` и локальные входы B10.
+
+```sh
+HSP_N_BOOT=999 HSP_N_PERM=999 HSP_CORES=4 Rscript --vanilla scripts/HSP13_full.R
+HSP_N_BOOT=999 HSP_N_PERM=999 HSP14_FULL=1 Rscript --vanilla scripts/HSP14_pca_hsp.R
+```
+
+Полная ветвь HSP13 использует Louvain (не Walktrap, как пилот); сравнивать оценки модульности разных реализаций напрямую нельзя. В `HSP13_primary_modularity.tsv` приведены основная метрика, парные bootstrap CI и тест обменности; в `HSP13_louvain_seeds.tsv` — три отдельных результата. Полный HSP14 добавляет `HSP14_paired_bootstrap.tsv`. Версии пакетов сохраняются в выходном журнале или `sessionInfo_HSP*.txt`.
+
+Команды для исходного пилота:
 
 ```sh
 HSP_N_PERM=199 HSP_N_BOOT=199 Rscript --vanilla scripts/HSP13_gene_coexpression_topology.R

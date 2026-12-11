@@ -1,0 +1,125 @@
+The full analysis included 614 pairs across 12 cohorts. In the all-pair HSP13 analysis, $\Delta Q$ was negative in 12/12 cohorts. The nominal paired bootstrap interval excluded zero in 3/12 (KIRC, KIRP, LIHC); the secondary label-exchangeability test passed BH $q<0.05$ in 3/12 (KICH, KIRC, LIHC). These summaries address different questions and are not interchangeable. The largest range of $\Delta Q$ over the three matched algorithm seeds in any estimable cohort and analysis branch was 0.032. Full seed-level results and observed secondary metrics are supplied as aggregate tables. STAD had no matched CPE values in the input resource and contributes only to the all-pair analysis.
+
+\begingroup\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}llrrllrr@{}}
+\caption{Weighted Louvain modularity contrast by cohort and sensitivity branch. $\Delta Q=Q_T-Q_A$; brackets give nominal 95\% patient-bootstrap intervals. The seed range is the range of the tumor-minus-adjacent contrast across matched Louvain seeds. $P$ tests exchangeability of tissue labels within pairs, not equality of correlation structures alone. BH $q$ is defined only across cohorts in the all-pair branch.}\label{tab:hsp13full}\\
+\toprule
+Cohort & Branch & Pairs & Genes & $\Delta Q$ [95\% CI] & Seed range & $P$ & BH $q$\\
+\midrule\endfirsthead
+\toprule
+Cohort & Branch & Pairs & Genes & $\Delta Q$ [95\% CI] & Seed range & $P$ & BH $q$\\
+\midrule\endhead
+
+BRCA & All & 109 & 95 & $-0.081$ [$-0.181$, $+0.019$] & [-0.082, -0.080] & 0.134 & 0.268 \\
+
+BRCA & CPE-complete & 106 & 95 & $-0.063$ [$-0.164$, $+0.043$] & [-0.067, -0.061] & 0.228 & -- \\
+
+BRCA & CPE-adjusted & 106 & 95 & $-0.043$ [$-0.163$, $+0.055$] & [-0.045, -0.040] & -- & -- \\
+
+COAD & All & 38 & 96 & $-0.100$ [$-0.172$, $+0.059$] & [-0.102, -0.099] & 0.462 & 0.731 \\
+
+COAD & CPE-complete & 38 & 96 & $-0.100$ [$-0.184$, $+0.071$] & [-0.102, -0.099] & 0.440 & -- \\
+
+COAD & CPE-adjusted & 38 & 96 & $-0.093$ [$-0.177$, $+0.072$] & [-0.093, -0.074] & -- & -- \\
+
+HNSC & All & 43 & 96 & $-0.105$ [$-0.161$, $+0.058$] & [-0.110, -0.098] & 0.047 & 0.113 \\
+
+HNSC & CPE-complete & 43 & 96 & $-0.105$ [$-0.161$, $+0.071$] & [-0.110, -0.098] & 0.053 & -- \\
+
+HNSC & CPE-adjusted & 43 & 96 & $-0.100$ [$-0.163$, $+0.078$] & [-0.107, -0.096] & -- & -- \\
+
+KICH & All & 25 & 96 & $-0.176$ [$-0.196$, $+0.001$] & [-0.183, -0.175] & 0.001 & 0.006 \\
+
+KICH & CPE-complete & 25 & 96 & $-0.176$ [$-0.193$, $+0.009$] & [-0.183, -0.175] & 0.001 & -- \\
+
+KICH & CPE-adjusted & 25 & 96 & $-0.163$ [$-0.186$, $+0.019$] & [-0.163, -0.160] & -- & -- \\
+
+KIRC & All & 72 & 97 & $-0.147$ [$-0.200$, $-0.064$] & [-0.158, -0.146] & 0.001 & 0.006 \\
+
+KIRC & CPE-complete & 72 & 97 & $-0.147$ [$-0.198$, $-0.059$] & [-0.158, -0.146] & 0.001 & -- \\
+
+KIRC & CPE-adjusted & 72 & 97 & $-0.166$ [$-0.201$, $-0.063$] & [-0.170, -0.161] & -- & -- \\
+
+KIRP & All & 32 & 97 & $-0.097$ [$-0.160$, $-0.001$] & [-0.116, -0.087] & 0.041 & 0.113 \\
+
+KIRP & CPE-complete & 32 & 97 & $-0.097$ [$-0.166$, $-0.007$] & [-0.116, -0.087] & 0.034 & -- \\
+
+KIRP & CPE-adjusted & 32 & 97 & $-0.070$ [$-0.151$, $+0.008$] & [-0.078, -0.046] & -- & -- \\
+
+LIHC & All & 50 & 96 & $-0.168$ [$-0.196$, $-0.019$] & [-0.168, -0.162] & 0.011 & 0.044 \\
+
+LIHC & CPE-complete & 50 & 96 & $-0.168$ [$-0.200$, $-0.027$] & [-0.168, -0.162] & 0.008 & -- \\
+
+LIHC & CPE-adjusted & 50 & 96 & $-0.187$ [$-0.220$, $-0.031$] & [-0.195, -0.173] & -- & -- \\
+
+LUAD & All & 52 & 97 & $-0.053$ [$-0.138$, $+0.086$] & [-0.063, -0.052] & 0.488 & 0.731 \\
+
+LUAD & CPE-complete & 52 & 97 & $-0.053$ [$-0.133$, $+0.092$] & [-0.063, -0.052] & 0.437 & -- \\
+
+LUAD & CPE-adjusted & 52 & 97 & $-0.030$ [$-0.113$, $+0.091$] & [-0.030, -0.016] & -- & -- \\
+
+LUSC & All & 51 & 97 & $-0.025$ [$-0.128$, $+0.069$] & [-0.032, -0.024] & 0.627 & 0.731 \\
+
+LUSC & CPE-complete & 51 & 97 & $-0.025$ [$-0.132$, $+0.069$] & [-0.032, -0.024] & 0.613 & -- \\
+
+LUSC & CPE-adjusted & 51 & 97 & $-0.017$ [$-0.119$, $+0.078$] & [-0.019, -0.013] & -- & -- \\
+
+PRAD & All & 50 & 97 & $-0.024$ [$-0.158$, $+0.053$] & [-0.049, -0.024] & 0.670 & 0.731 \\
+
+PRAD & CPE-complete & 50 & 97 & $-0.024$ [$-0.164$, $+0.058$] & [-0.049, -0.024] & 0.654 & -- \\
+
+PRAD & CPE-adjusted & 50 & 97 & $-0.029$ [$-0.163$, $+0.058$] & [-0.032, -0.026] & -- & -- \\
+
+STAD & All & 33 & 96 & $-0.029$ [$-0.141$, $+0.046$] & [-0.029, -0.028] & 0.615 & 0.731 \\
+
+STAD & CPE-complete & 0 & -- & not estimated ($n=0$) & -- & -- & -- \\
+
+STAD & CPE-adjusted & 0 & -- & not estimated ($n=0$) & -- & -- & -- \\
+
+THCA & All & 59 & 97 & $-0.008$ [$-0.079$, $+0.084$] & [-0.008, -0.007] & 0.843 & 0.843 \\
+
+THCA & CPE-complete & 59 & 97 & $-0.008$ [$-0.086$, $+0.095$] & [-0.008, -0.007] & 0.865 & -- \\
+
+THCA & CPE-adjusted & 59 & 97 & $-0.035$ [$-0.090$, $+0.094$] & [-0.039, -0.032] & -- & -- \\
+
+\bottomrule\end{longtable}\endgroup
+
+For HSP14, tissue-associated $R^2$ ranged from 0.107 to 0.283; the label-exchangeability test passed BH $q<0.05$ in 12/12 cohorts. The attainable minimum $P$ with 999 permutations is 0.001. Neither this multivariate separation nor the PCA estimates identify altered gene interactions.
+
+In the 11 cohorts with at least 15 CPE-complete pairs, removing tissue-specific slopes against tumor CPE rank reduced the total variance of centered paired differences by 1.8--7.8\% on the same pairs. This is a descriptive sensitivity, not an adjusted test of tissue separation.
+
+\begingroup\small
+\begin{longtable}{@{}lrrllrr@{}}
+\caption{Multivariate rank profiles and paired differences. The tissue-associated $R^2$ refers to the total sum of squares. dPC1 is the variance fraction captured by PC1 of centered tumor--adjacent differences. Brackets are nominal bootstrap 95\% intervals; they do not test tissue separation. $P$ is the within-pair label-permutation result and BH $q$ is across cohorts.}\label{tab:hsp14full}\\
+\toprule
+Cohort & Pairs & Genes & $R^2$ [95\% CI] & dPC1 [95\% CI] & $P$ & BH $q$\\
+\midrule\endhead
+
+BRCA & 109 & 95 & 0.167 [0.151, 0.194] & 0.251 [0.218, 0.303] & 0.001 & 0.001 \\
+
+COAD & 38 & 96 & 0.207 [0.186, 0.260] & 0.384 [0.314, 0.501] & 0.001 & 0.001 \\
+
+HNSC & 43 & 96 & 0.107 [0.095, 0.140] & 0.334 [0.247, 0.457] & 0.001 & 0.001 \\
+
+KICH & 25 & 96 & 0.243 [0.213, 0.309] & 0.217 [0.216, 0.368] & 0.001 & 0.001 \\
+
+KIRC & 72 & 97 & 0.188 [0.168, 0.224] & 0.299 [0.270, 0.363] & 0.001 & 0.001 \\
+
+KIRP & 32 & 97 & 0.143 [0.135, 0.195] & 0.206 [0.189, 0.339] & 0.001 & 0.001 \\
+
+LIHC & 50 & 96 & 0.145 [0.129, 0.192] & 0.217 [0.187, 0.312] & 0.001 & 0.001 \\
+
+LUAD & 52 & 97 & 0.251 [0.232, 0.290] & 0.126 [0.140, 0.226] & 0.001 & 0.001 \\
+
+LUSC & 51 & 97 & 0.283 [0.258, 0.320] & 0.139 [0.137, 0.211] & 0.001 & 0.001 \\
+
+PRAD & 50 & 97 & 0.126 [0.108, 0.170] & 0.264 [0.202, 0.378] & 0.001 & 0.001 \\
+
+STAD & 33 & 96 & 0.135 [0.103, 0.198] & 0.528 [0.430, 0.639] & 0.001 & 0.001 \\
+
+THCA & 59 & 97 & 0.122 [0.101, 0.166] & 0.209 [0.194, 0.338] & 0.001 & 0.001 \\
+
+\bottomrule\end{longtable}\endgroup
+
+Aggregate outputs: \file{results/HSP13_full/HSP13_primary_modularity.tsv}, \file{results/HSP13_full/HSP13_louvain_seeds.tsv}, \file{results/HSP14_full/HSP14_permanova.tsv}, \file{results/HSP14_full/HSP14_paired_bootstrap.tsv}, and \file{results/HSP14_full/HSP14_cpe_sensitivity.tsv}.

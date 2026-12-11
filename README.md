@@ -346,8 +346,7 @@ PanCancer-HSP/
 | `HSP10_hsp_tme_rho_axis.R` | ssGSEA, CPE adjustment, Rho/PP2A marker pilot | done, 3-cohort pilot |
 | `HSP11_chaperome_network.R` | Paired family-level coordination network | done, 614 pairs |
 | `HSP12_manuscript_assets.py` | Manuscript figure/table assembly | done |
-| `HSP13_gene_coexpression_topology.R` | Gene-level coexpression topology: paired bootstrap, label-swap test, CPE-complete and CPE-adjusted branches | pilot done (BRCA, KIRC, LUAD); full run pending |
-| `HSP14_pca_hsp.R` | PCA, paired-blocked PERMANOVA, PCA of paired differences, descriptive CPE sensitivity | pilot done (BRCA, KIRC, LUAD); full run pending |
+| `HSP13`, `HSP14` (gene-level coexpression topology, PCA) | Exploratory supplement; [reproduction](docs/reproduce_hsp_pipeline.md#разведочные-hsp13hsp14), [full-run plan](docs/methods/hsp13_14_full_protocol.md) | Pilot completed (BRCA, KIRC, LUAD); full run completed (12 cohorts, 614 pairs; 999 resamples per applicable branch) |
 
 ## Quick start
 
@@ -387,8 +386,8 @@ Last updated 2026-12-12.
 - [x] Panel v0.1 and paired TCGA analysis (15 primary and 2 exploratory cohorts)
 - [x] Toil/GTEx pilot and extension (12 references, including GBM Cortex and BA9)
 - [x] Purity, survival, RMST, microenvironment pilot and family-level network
-- [x] Gene-level coexpression topology and PCA pilots (`HSP13`, `HSP14`) in BRCA, KIRC and LUAD
-- [ ] Full `HSP13`/`HSP14` run in all cohorts with at least 25 pairs, at least 999 bootstrap and permutation replicates, and one pre-specified primary metric
+- [x] Three-cohort exploratory topology and PCA pilot (`HSP13`, `HSP14`) with CPE sensitivity
+- [x] Full 12-cohort exploratory run and supplementary reporting ([HSP13/HSP14 methods](docs/methods/hsp13_14_full_protocol.md); outputs in `results/HSP13_full/` and `results/HSP14_full/`)
 - [ ] Verification of manuscript references and GTEx release used by the Toil snapshot
 - [ ] Independent glioma validation cohorts (CGGA, Rembrandt/GLASS), cell-type-resolved validation
 - [ ] Remove or pseudonymize TCGA barcodes in tables intended for public release

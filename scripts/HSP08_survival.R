@@ -30,7 +30,11 @@ fitone <- function(z,adjusted){
 }
 coh <- function(z)rbindlist(lapply(c(FALSE,TRUE),function(a)fitone(z,a)))
 ct <- d[,coh(.SD),by=cancer]; ct[,`:=`(q=fdr(P),q_PH=fdr(p_PH)),by=model]; write_tab(ct,'HSP08_cox_score')
-po <- ct[,meta(logHR,SE^2),by=model]; po[,`:=`(HR=exp(estimate),HR_lo=exp(lo),HR_hi=exp(hi))]; write_tab(po,'HSP08_pooled')
+po <- ct[,meta(logHR,SE^2),by=model]
+# Exploratory small-study asymmetry diagnostic; cancer types are not a literature sample.
+eg <- ct[,.(egger_P=if(.N>=10)tryCatch(metafor::regtest(logHR,vi=SE^2,model='rma',predictor='sei')$pval,error=function(e)NA_real_)else NA_real_),by=model]
+po[,egger_P:=eg$egger_P[match(model,eg$model)]]
+po[,`:=`(HR=exp(estimate),HR_lo=exp(lo),HR_hi=exp(hi))]; write_tab(po,'HSP08_pooled')
 lo <- ct[,rbindlist(lapply(cancer,function(j){m<-meta(logHR[cancer!=j],SE[cancer!=j]^2,4); if(!is.null(m))m[,excluded:=j]; m})),by=model]; write_tab(lo,'HSP08_leave_one_out')
 forest <- function(z,y,title){ggplot(z,aes(HR,.data[[y]]))+geom_vline(xintercept=1,linetype=2)+geom_segment(aes(x=lo,xend=hi,yend=.data[[y]]))+geom_point(colour='#0072B2')+scale_x_log10()+labs(x='Hazard ratio per 1 SD',y=NULL,title=title)}
 for(mod in unique(ct$model)){

@@ -10,7 +10,7 @@ for(j in qc[events>=20,cancer]){
   u<-r$unadjusted.result; v<-u[1,]; rat<-u[2,]
   a[[j]]<-data.table(cancer=j,tau=tau,n_low=q$n_low,n_high=q$n_high,low=unname(r$RMST.arm0$rmst[1]),high=unname(r$RMST.arm1$rmst[1]),delta=v[1],lo=v[2],hi=v[3],P=v[4],ratio=rat[1],ratio_lo=rat[2],ratio_hi=rat[3]);
   if(mean(!is.na(x$age))>=.7){
-   covs<-c('age',intersect(c('sex','stage'),names(x)[vapply(x,function(y)mean(!is.na(y))>=.7&&uniqueN(na.omit(y))>1,logical(1))])); w<-x[complete.cases(x[,covs,with=FALSE])]
+   covs<-c('age',intersect(c('sex','stage'),names(x)[vapply(x,function(y)mean(!is.na(y))>=.7&&uniqueN(na.omit(y))>1,logical(1))])); cc<-complete.cases(x[,covs,with=FALSE]); w<-x[cc]
    covs<-covs[vapply(covs,function(y)uniqueN(w[[y]])>1,logical(1))]; at<-table(factor(w$arm[w$time>=tau],levels=0:1))
    if('age' %in% covs && all(at>=5) && sum(w$event)>=20){
     mm<-model.matrix(reformulate(covs),w)[,-1,drop=FALSE]; if(qr(mm)$rank==ncol(mm) && sum(w$event)>=10*(ncol(mm)+1)){
@@ -33,4 +33,8 @@ grDevices::cairo_pdf(fig_path('HSP09_rmst_curves.pdf'),width=7,height=5); for(j 
 pm<-rbindlist(list(Unadjusted=m,Adjusted=aa),idcol='model',fill=TRUE)
 p<-ggplot(pm,aes(delta,reorder(cancer,delta)))+zero+geom_segment(aes(x=lo,xend=hi,yend=cancer))+geom_point(aes(colour=q<.05))+labs(x='RMST difference, High − Low (years)',y=NULL,colour='BH FDR < 0.05',subtitle='Common horizon: 5 years')+facet_wrap(~model); fig('HSP09_delta_rmst',p)
 p<-ggplot(h,aes(HR,cancer))+geom_vline(xintercept=1,linetype=2)+geom_segment(aes(x=lo,xend=hi,yend=cancer))+geom_point()+scale_x_log10()+facet_wrap(~period)+labs(x='HR per 1 SD',y=NULL); fig('HSP09_period_HR',p,10,6)
+if(nrow(pool)){
+ p<-ggplot(pool,aes(estimate,model))+zero+geom_segment(aes(x=lo,xend=hi,yend=model))+geom_point(colour='#0072B2',size=2)+geom_text(aes(y=model,label=paste0('k=',k,'; I²=',round(I2),'%')),nudge_y=.25,size=3.4)+labs(x='Pooled High − Low RMST (years)',y=NULL,subtitle='Five-year horizon; REML / Knapp–Hartung')
+ fig('HSP09_pooled_RMST',p,8,4)
+}
 log_session('HSP09')

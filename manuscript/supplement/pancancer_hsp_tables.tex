@@ -1,0 +1,113 @@
+\begin{longtable}{lrlrrr}
+\caption{Paired TCGA score effects (tumor minus adjacent, rank units). Asterisks denote primary-family BH $q<0.05$; exploratory rows are outside that family. Full intervals and tests are in the companion TSV.}\label{tab:paired}\\
+\toprule
+Cancer & Pairs & Tier & HSP & HSF1 & ER/UPR\\
+\midrule\endfirsthead
+\toprule
+Cancer & Pairs & Tier & HSP & HSF1 & ER/UPR\\
+\midrule\endhead
+BLCA & 18 & primary & -0.040* & -0.095* & +0.030*\\
+BRCA & 109 & primary & -0.012* & -0.044* & +0.031*\\
+CHOL & 8 & exploratory & +0.009 & +0.079 & +0.016\\
+COAD & 38 & primary & +0.004 & -0.074* & +0.056*\\
+ESCA & 13 & primary & -0.018 & -0.048* & +0.021*\\
+HNSC & 43 & primary & -0.011* & -0.043* & +0.023*\\
+KICH & 25 & primary & +0.001 & -0.035* & +0.016*\\
+KIRC & 72 & primary & -0.017* & +0.001 & +0.027*\\
+KIRP & 32 & primary & -0.008 & +0.007 & +0.019*\\
+LIHC & 50 & primary & +0.016* & +0.035* & +0.017*\\
+LUAD & 52 & primary & +0.015* & -0.062* & +0.054*\\
+LUSC & 51 & primary & +0.029* & -0.023* & +0.054*\\
+PRAD & 50 & primary & -0.014* & -0.051* & +0.013*\\
+READ & 9 & exploratory & -0.004 & -0.070 & +0.054\\
+STAD & 33 & primary & -0.011 & -0.064* & +0.023*\\
+THCA & 59 & primary & -0.020* & -0.055* & -0.004\\
+UCEC & 23 & primary & -0.022* & -0.121* & +0.048*\\
+\bottomrule
+\end{longtable}
+\begin{longtable}{lrrrrr}
+\caption{Toil: all primary tumors minus GTEx. Effects are mean rank-score differences. Asterisks indicate external BH $q<0.05$ within the relevant run (pilot and extension separate).}\label{tab:tumor}\\
+\toprule
+Comparison & $n_1$ & $n_2$ & HSP & HSF1 & ER/UPR\\
+\midrule\endfirsthead
+\toprule
+Comparison & $n_1$ & $n_2$ & HSP & HSF1 & ER/UPR\\
+\midrule\endhead
+THCA & 504 & 265 & -0.011* & -0.002 & +0.007*\\
+LIHC & 369 & 108 & +0.001 & +0.001 & +0.003\\
+COAD\_Sigmoid & 288 & 137 & -0.037* & -0.125* & +0.051*\\
+COAD\_Transverse & 288 & 165 & -0.010* & -0.087* & +0.053*\\
+GBM\_BA9 & 153 & 98 & -0.020* & -0.025* & +0.057*\\
+GBM\_Cortex & 153 & 100 & -0.008* & -0.022* & +0.064*\\
+KIRC & 530 & 28 & -0.011 & +0.018 & +0.026*\\
+KIRP & 288 & 28 & -0.011 & +0.022 & +0.009\\
+LGG\_Cortex & 509 & 100 & -0.013* & -0.014* & +0.045*\\
+LUAD & 513 & 252 & -0.017* & -0.066* & +0.031*\\
+LUSC & 498 & 252 & -0.002 & -0.039* & +0.045*\\
+PAAD & 178 & 163 & -0.003 & +0.015* & -0.031*\\
+PRAD & 495 & 100 & +0.006* & -0.012* & +0.037*\\
+STAD & 414 & 170 & -0.013* & -0.062* & +0.013*\\
+\bottomrule
+\end{longtable}
+\begin{longtable}{lrrrrr}
+\caption{Toil: TCGA adjacent tissue minus GTEx. GBM adjacent comparisons (five controls) are exploratory. Effects are mean rank-score differences. Asterisks indicate external BH $q<0.05$ within the relevant run (pilot and extension separate).}\label{tab:adj}\\
+\toprule
+Comparison & $n_1$ & $n_2$ & HSP & HSF1 & ER/UPR\\
+\midrule\endfirsthead
+\toprule
+Comparison & $n_1$ & $n_2$ & HSP & HSF1 & ER/UPR\\
+\midrule\endhead
+THCA & 59 & 265 & +0.009* & +0.041* & +0.014*\\
+LIHC & 50 & 108 & -0.007* & -0.015* & -0.009*\\
+COAD\_Sigmoid & 41 & 137 & -0.032* & -0.055* & +0.003\\
+COAD\_Transverse & 41 & 165 & -0.005 & -0.018* & +0.005\\
+GBM\_BA9 & 5 & 98 & -0.006 & -0.012 & +0.013*\\
+GBM\_Cortex & 5 & 100 & +0.006 & -0.008 & +0.019*\\
+KIRC & 72 & 28 & +0.017 & +0.008 & +0.009\\
+KIRP & 32 & 28 & +0.013 & +0.011 & +0.005\\
+LUAD & 59 & 252 & -0.010* & +0.004 & -0.007*\\
+LUSC & 50 & 252 & -0.008* & +0.004 & -0.001\\
+PRAD & 52 & 100 & +0.023* & +0.028* & +0.029*\\
+STAD & 36 & 170 & -0.006 & -0.002 & -0.013*\\
+\bottomrule
+\end{longtable}
+\begin{longtable}{lrrrrr}
+\caption{Toil: paired tumor minus adjacent tissue. Effects are mean rank-score differences. Secondary comparisons are outside the external BH family.}\label{tab:bridge}\\
+\toprule
+Comparison & $n_1$ & $n_2$ & HSP & HSF1 & ER/UPR\\
+\midrule\endfirsthead
+\toprule
+Comparison & $n_1$ & $n_2$ & HSP & HSF1 & ER/UPR\\
+\midrule\endhead
+THCA & 59 & 59 & -0.022 & -0.042 & -0.009\\
+LIHC & 50 & 50 & +0.010 & +0.023 & +0.013\\
+COAD\_Sigmoid & 23 & 23 & -0.012 & -0.072 & +0.046\\
+COAD\_Transverse & 23 & 23 & -0.012 & -0.072 & +0.046\\
+KIRC & 72 & 72 & -0.025 & +0.012 & +0.020\\
+KIRP & 32 & 32 & -0.020 & +0.014 & +0.013\\
+LUAD & 52 & 52 & -0.003 & -0.067 & +0.042\\
+LUSC & 50 & 50 & +0.005 & -0.041 & +0.042\\
+PRAD & 50 & 50 & -0.014 & -0.034 & +0.013\\
+STAD & 32 & 32 & -0.013 & -0.053 & +0.022\\
+\bottomrule
+\end{longtable}
+\begin{longtable}{lrrrrr}
+\caption{Toil: tumors from the paired subset minus GTEx. Effects are mean rank-score differences. Secondary comparisons are outside the external BH family.}\label{tab:subset}\\
+\toprule
+Comparison & $n_1$ & $n_2$ & HSP & HSF1 & ER/UPR\\
+\midrule\endfirsthead
+\toprule
+Comparison & $n_1$ & $n_2$ & HSP & HSF1 & ER/UPR\\
+\midrule\endhead
+THCA & 59 & 265 & -0.013 & -0.001 & +0.004\\
+LIHC & 50 & 108 & +0.004 & +0.008 & +0.004\\
+COAD\_Sigmoid & 23 & 137 & -0.034 & -0.112 & +0.054\\
+COAD\_Transverse & 23 & 165 & -0.007 & -0.074 & +0.056\\
+KIRC & 72 & 28 & -0.007 & +0.020 & +0.029\\
+KIRP & 32 & 28 & -0.007 & +0.025 & +0.018\\
+LUAD & 52 & 252 & -0.013 & -0.064 & +0.035\\
+LUSC & 50 & 252 & -0.003 & -0.037 & +0.041\\
+PRAD & 50 & 100 & +0.009 & -0.006 & +0.042\\
+STAD & 32 & 170 & -0.017 & -0.053 & +0.009\\
+\bottomrule
+\end{longtable}

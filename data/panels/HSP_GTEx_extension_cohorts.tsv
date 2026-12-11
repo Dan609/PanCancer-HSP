@@ -1,0 +1,13 @@
+analysis_id	tcga_project	disease	tissue
+GBM_Cortex	GBM	Glioblastoma Multiforme	Brain - Cortex
+GBM_BA9	GBM	Glioblastoma Multiforme	Brain - Frontal Cortex (Ba9)
+LGG_Cortex	LGG	Brain Lower Grade Glioma	Brain - Cortex
+LUAD	LUAD	Lung Adenocarcinoma	Lung
+LUSC	LUSC	Lung Squamous Cell Carcinoma	Lung
+KIRC	KIRC	Kidney Clear Cell Carcinoma	Kidney - Cortex
+KIRP	KIRP	Kidney Papillary Cell Carcinoma	Kidney - Cortex
+COAD_Transverse	COAD	Colon Adenocarcinoma	Colon - Transverse
+COAD_Sigmoid	COAD	Colon Adenocarcinoma	Colon - Sigmoid
+PRAD	PRAD	Prostate Adenocarcinoma	Prostate
+STAD	STAD	Stomach Adenocarcinoma	Stomach
+PAAD	PAAD	Pancreatic Adenocarcinoma	Pancreas

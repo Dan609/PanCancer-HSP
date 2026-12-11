@@ -11,6 +11,16 @@
 \usepackage{xurl}
 \usepackage{etoolbox}
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+% --- счётчик компиляций: v.0.01, v.0.02, ... ---
+\newcount\buildnum
+\buildnum=0
+\InputIfFileExists{\jobname.build}{}{}        % читаем прошлое значение, если файл есть
+\advance\buildnum by 1
+\newwrite\buildfile
+\immediate\openout\buildfile=\jobname.build
+\immediate\write\buildfile{\buildnum=\the\buildnum\relax}
+\immediate\closeout\buildfile
+\newcommand{\buildver}{v.0.\ifnum\buildnum<10 0\fi\the\buildnum}
 \hypersetup{pdftitle={Chaperone transcriptional coordination and proteostasis responses in paired human tumors}}
 \makeatletter
 \patchcmd{\LT@output}{\copy\LT@foot\vss}{\copy\LT@foot\vskip 0pt plus \maxdimen minus \normalbaselineskip}{}{}
@@ -23,8 +33,19 @@
 \newcommand{\file}[1]{\nolinkurl{#1}}
 \newcommand{\datalink}[2]{#2 (\file{#1})}
 \title{Chaperone transcriptional coordination and proteostasis responses in paired human tumors}
-\author{[Author names and affiliations to be confirmed]}
-\date{Research article draft}
+\author{%
+  \begin{tabular}{c}
+    \parbox{0.94\textwidth}{\centering\small
+      D.\,E.~Bobkov,\textsuperscript{1,2,*} \quad
+      M.\,A.~Shevtsov\textsuperscript{2,3,*}\\[6pt]
+      \textsuperscript{1}\,Department of Immunobiology and Biomedicine, Scientific Center of Genetics and Life Sciences, Federal Territory Sirius, Sirius University of Science and Technology, Sochi 354340, Russia\\[3pt]
+      \textsuperscript{2}\,Vertebrates Cell Culture Collection, Institute of Cytology of the Russian Academy of Sciences (RAS), Saint Petersburg 194064, Russia\\[3pt]
+      \textsuperscript{3}\,Department of Radiation Oncology, Klinikum rechts der Isar, Technical University of Munich, Ismaninger Str. 22, Munich 81675, Germany\\[3pt]
+      \textsuperscript{*}\,\href{mailto:bobkov.de@sirius.ru}{bobkov.de@sirius.ru}
+    }
+  \end{tabular}%
+}
+\date{Research article draft \quad \buildver \quad \today}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -35,19 +56,104 @@
 \end{abstract}
 \noindent\textbf{Keywords:} molecular chaperones; heat shock proteins; HSF1; unfolded protein response; TCGA; GTEx; glioblastoma; tumor purity; overall survival.
 
+\clearpage
+
 \section*{Glossary}
-\begin{tabularx}{\linewidth}{@{}lX@{}}
-\textbf{HSP / chaperome} & Heat-shock proteins and the broader set of molecular chaperones and selected co-chaperones represented by the panel. \\
-\textbf{HSF1-response score} & Rank-based measure of a curated heat-shock transcriptional response; not an assay of HSF1 occupancy, transactivation, or protein state. \\
-\textbf{ER/UPR} & Endoplasmic reticulum unfolded protein response, represented here by the expressed and mappable Hallmark gene set. \\
-\textbf{Adjacent / external reference} & TCGA solid tissue normal from the tumor-bearing patient / separate GTEx tissue from other donors. Neither denotes an individual counterfactual. \\
-\textbf{Bridge} & Reanalysis in Toil of TCGA pairs matched through their sample-type barcodes, not a new biological sample. \\
-\textbf{GDC / TCGA / GTEx} & Genomic Data Commons / The Cancer Genome Atlas / Genotype-Tissue Expression project. \\
-\textbf{BH / CPE} & Benjamini--Hochberg false-discovery-rate correction / consensus purity estimate of a TCGA tumor. \\
-\textbf{OS / PH / RMST} & Overall survival / proportional hazards / restricted mean survival time: the area under the survival curve up to a specified time. \\
-\textbf{TME / ssGSEA} & Tumor microenvironment / single-sample gene set enrichment analysis. \\
-\textbf{REML / PP2A} & Restricted maximum likelihood / protein phosphatase 2A. \\
+{\small
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\gl}[2]{\textbf{#1} & #2 \\}
+\begin{longtable}{@{}p{0.22\linewidth}p{0.75\linewidth}@{}}
+\toprule
+\textbf{Term} & \textbf{Meaning in this study} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Term} & \textbf{Meaning in this study} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\emph{continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\gl{AJCC}{American Joint Committee on Cancer; source of tumor stage used as a covariate in adjusted survival models.}
+\gl{ATF6}{Activating transcription factor 6; one of the three ER stress sensors of the UPR.}
+\gl{BA9}{Brodmann area 9 (frontal cortex); one of two GTEx cortical references for glioblastoma.}
+\gl{BH}{Benjamini--Hochberg procedure controlling the false-discovery rate within a stated family of tests.}
+\gl{Bridge}{Reanalysis in Toil of TCGA pairs matched through their sample-type barcodes; not a new biological sample.}
+\gl{CCT/TRiC}{Chaperonin-containing TCP-1 / TCP-1 ring complex; one of the eight chaperome family blocks.}
+\gl{CDR}{TCGA Pan-Cancer Clinical Data Resource (TCGA-CDR); source of overall-survival endpoints.}
+\gl{CI}{Confidence interval; nominal 95\% unless stated otherwise.}
+\gl{CPE}{Consensus purity estimate of a TCGA tumor; used as a proxy for tumor purity, not for adjacent-tissue composition.}
+\gl{CPM}{Counts per million; library-size-normalized expression before ranking.}
+\gl{DE}{Differential expression.}
+\gl{DNAJ}{J-domain protein (HSP40) family; the largest family block of the panel (48 genes).}
+\gl{ER}{Endoplasmic reticulum.}
+\gl{ER/UPR score}{Rank-based score of the 113-gene Hallmark unfolded protein response set (expressed, mappable genes).}
+\gl{FDR}{False-discovery rate.}
+\gl{Fisher $z$}{Variance-stabilizing transform $\operatorname{artanh}(r)$ of a correlation coefficient.}
+\gl{GDC}{Genomic Data Commons, source of TCGA STAR-count files.}
+\gl{GENCODE}{Reference gene annotation (v36 for GDC data; v23 for the Toil snapshot).}
+\gl{GSVA}{Gene set variation analysis; R package implementing ssGSEA.}
+\gl{GTEx}{Genotype-Tissue Expression project; donor tissue used as an external non-tumor reference.}
+\gl{HGNC}{HUGO Gene Nomenclature Committee; source of approved gene symbols.}
+\gl{HR}{Hazard ratio, here per cohort standard deviation of the HSP score.}
+\gl{HSF1, HSF2, HSF4, HSF5}{Heat shock transcription factors; analyzed at gene level but excluded from the family-balanced score.}
+\gl{HSF1-response score}{Rank-based measure of a curated ten-gene heat-shock response set; not an assay of HSF1 occupancy, transactivation, or protein state.}
+\gl{HSP / chaperome}{Heat-shock proteins and the broader set of molecular chaperones and selected co-chaperones represented by the panel.}
+\gl{HSP score}{Family-balanced rank score: equally weighted mean of the eight chaperome family means.}
+\gl{HSPA, HSPB, HSPC, HSPD/HSPE, HSPH}{HGNC gene families: HSP70, small HSPs, HSP90, mitochondrial HSP60/HSP10, and HSP110, respectively.}
+\gl{$I^2$}{Proportion of between-cohort variability due to heterogeneity in a random-effects meta-analysis.}
+\gl{IRE1}{Inositol-requiring enzyme 1; ER stress sensor acting through XBP1.}
+\gl{Knapp--Hartung}{Small-sample adjustment of the variance and $t$-based interval for random-effects pooled estimates.}
+\gl{KM}{Kaplan--Meier estimator; used for descriptive survival curves.}
+\gl{limma--voom}{Linear models with precision weights for RNA-seq counts (log$_2$ CPM) and empirical-Bayes moderation.}
+\gl{log$_2$FC}{Base-2 logarithm of fold change; for scores, differences are in rank units instead.}
+\gl{Louvain}{Greedy community-detection algorithm maximizing modularity.}
+\gl{MD5}{Checksum used to verify file integrity against GDC records.}
+\gl{OS}{Overall survival.}
+\gl{Paired contrast}{Tumor minus adjacent tissue of the same patient.}
+\gl{PERK}{PKR-like ER kinase; ER stress sensor.}
+\gl{PERMANOVA}{Permutational multivariate analysis of variance on pairwise distances; here with labels permuted within patient.}
+\gl{PH}{Proportional hazards assumption of the Cox model.}
+\gl{PP2A}{Protein phosphatase 2A; used in exploratory marker modules.}
+\gl{$Q$ (modularity)}{Weighted modularity of a coexpression graph; $\Delta Q$ is tumor minus adjacent.}
+\gl{Rank unit}{Score difference on the centered fractional rank scale; 0.01 equals one percentile point of mean rank.}
+\gl{REML}{Restricted maximum likelihood estimation of between-cohort variance.}
+\gl{RMST}{Restricted mean survival time: area under the survival curve up to a specified time (five years here).}
+\gl{RNA-seq}{High-throughput RNA sequencing.}
+\gl{RSEM}{RNA-Seq by Expectation-Maximization; quantification used by the Toil pipeline.}
+\gl{SD}{Standard deviation.}
+\gl{ssGSEA}{Single-sample gene set enrichment analysis.}
+\gl{STAR}{Spliced aligner whose gene counts are provided by the GDC.}
+\gl{TCGA}{The Cancer Genome Atlas.}
+\gl{TME}{Tumor microenvironment.}
+\gl{TMM}{Trimmed mean of M-values normalization.}
+\gl{Toil}{Uniformly reprocessed UCSC Xena resource combining TCGA and GTEx RNA-seq.}
+\gl{TPM}{Transcripts per million.}
+\gl{UPR}{Unfolded protein response.}
+\gl{XBP1}{X-box binding protein 1; transcription factor downstream of IRE1.}
+\end{longtable}
+
+\bigskip
+\noindent\textbf{Cohort abbreviations}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}lXlX@{}}
+\toprule
+\textbf{Code} & \textbf{Cancer type} & \textbf{Code} & \textbf{Cancer type} \\
+\midrule
+BLCA & Bladder urothelial carcinoma & LIHC & Liver hepatocellular carcinoma \\
+BRCA & Breast invasive carcinoma & LUAD & Lung adenocarcinoma \\
+CHOL & Cholangiocarcinoma & LUSC & Lung squamous cell carcinoma \\
+COAD & Colon adenocarcinoma & PAAD & Pancreatic adenocarcinoma \\
+ESCA & Esophageal carcinoma & PRAD & Prostate adenocarcinoma \\
+GBM & Glioblastoma multiforme & READ & Rectum adenocarcinoma \\
+HNSC & Head and neck squamous cell carcinoma & STAD & Stomach adenocarcinoma \\
+KICH & Kidney chromophobe & THCA & Thyroid carcinoma \\
+KIRC & Kidney renal clear cell carcinoma & UCEC & Uterine corpus endometrial carcinoma \\
+KIRP & Kidney renal papillary cell carcinoma & LGG & Brain lower grade glioma \\
+\bottomrule
 \end{tabularx}
+}
 
 \section{Introduction}
 Molecular chaperones maintain protein folding and quality control across cellular compartments. Experimental work has implicated HSF1 in carcinogenesis and identified a cancer-associated HSF1 binding and transcriptional program distinct from the canonical heat-shock response \citep{Dai2007,Mendillo2012}. The ER/UPR is a separate, partly overlapping system with multiple signaling branches and context-dependent outputs \citep{Hetz2020}. Higher transcript abundance for selected chaperones is therefore neither a universal stress readout nor direct evidence that a particular regulator is active. A panel that separates chaperone families, a canonical HSF1 response, and a broader ER/UPR program can test whether these measures actually move in the same direction across cancers.

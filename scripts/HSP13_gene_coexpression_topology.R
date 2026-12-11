@@ -1,0 +1,219 @@
+# HSP13_gene_coexpression_topology.R
+# Вход: data/raw/<project>_se.rds (HSP02), data/panels/panel_HSP_checked.tsv (HSP01)
+# Выход: results/HSP13/*.tsv (топология, рёбра, хабы, сводка), graphml, PDF с heatmap и сетями
+# Установка: install.packages(c('igraph','readr','dplyr','tidyr','ggplot2','circlize','here'));
+#            BiocManager::install(c('ComplexHeatmap','TCGAbiolinks'))
+
+source(here::here('00_config.R'))
+source(here::here('scripts', 'utils', 'hsp_paired_input.R'))
+suppressPackageStartupMessages({
+  library(igraph); library(readr); library(dplyr); library(tidyr); library(ggplot2)
+  library(ComplexHeatmap); library(circlize); library(parallel)
+})
+
+par <- list(
+  min_pairs = 25,
+  thresholds = c(0.3, 0.4, 0.5),     # абсолютные пороги для положительных рёбер (Spearman)
+  top_fracs = c(0.05, 0.10, 0.20),   # плотностно-согласованные сети: доля сильнейших положительных рёбер
+  primary_def = 'top0.1',
+  n_boot = 999, n_perm = 999, cores = 4,   # на Windows cores = 1
+  exclude_family_regex = '^HSF',
+  cpe_residualize = FALSE,           # чувствительность: убрать ранг чистоты опухоли из рангов
+  seed = 42
+)
+RNGkind("L'Ecuyer-CMRG"); set.seed(par$seed)
+dir_out <- file.path(cfg$dir_res, 'HSP13')
+dir.create(file.path(dir_out, 'graphml'), recursive = TRUE, showWarnings = FALSE)
+
+panel <- read_tsv(file.path(cfg$dir_panels, 'panel_HSP_checked.tsv'), show_col_types = FALSE) %>%
+  filter(valid_symbol, !grepl(par$exclude_family_regex, family))
+defs <- c(paste0('thr', par$thresholds), paste0('top', par$top_fracs))
+metric_names <- c('n_edges', 'density', 'mean_degree', 'transitivity', 'mean_clustering', 'modularity',
+                  'n_communities', 'lcc_frac', 'mean_path', 'assort_family', 'within_family_frac',
+                  'degree_centralization')
+
+tp <- NULL
+if (par$cpe_residualize) {
+  tp <- TCGAbiolinks::Tumor.purity
+  tp$cpe <- suppressWarnings(as.numeric(sub(',', '.', as.character(tp$CPE))))
+  tp$key <- substr(tp$Sample.ID, 1, 15); tp <- distinct(tp[, c('key', 'cpe')], key, .keep_all = TRUE)
+}
+
+# ---- сеть из корреляционной матрицы ----
+build_graph <- function(R, def, fam) {
+  ut <- upper.tri(R)
+  if (startsWith(def, 'thr')) {
+    keep <- ut & R >= as.numeric(sub('thr', '', def))
+  } else {
+    q <- as.numeric(sub('top', '', def)); vals <- R[ut]
+    cut <- sort(vals, decreasing = TRUE)[max(1, round(q * length(vals)))]
+    keep <- ut & R >= cut & R > 0
+  }
+  idx <- which(keep, arr.ind = TRUE)
+  if (nrow(idx) == 0) {
+    g <- make_empty_graph(n = nrow(R), directed = FALSE); V(g)$name <- rownames(R)
+  } else {
+    g <- graph_from_data_frame(
+      data.frame(from = rownames(R)[idx[, 1]], to = rownames(R)[idx[, 2]], weight = R[idx]),
+      directed = FALSE, vertices = data.frame(name = rownames(R)))
+  }
+  V(g)$family <- fam[V(g)$name]
+  g
+}
+
+net_metrics <- function(g) {
+  n <- vcount(g); m <- ecount(g)
+  comp <- components(g); lc <- which.max(comp$csize)
+  gl <- induced_subgraph(g, which(comp$membership == lc))
+  fam_idx <- as.integer(factor(V(g)$family))
+  cl <- if (m > 0) cluster_louvain(g, weights = E(g)$weight) else NULL
+  e <- if (m > 0) ends(g, E(g), names = FALSE) else NULL
+  out <- c(n_edges = m, density = edge_density(g), mean_degree = 2 * m / n,
+           transitivity = transitivity(g, type = 'global'),
+           mean_clustering = transitivity(g, type = 'average', isolates = 'zero'),
+           modularity = if (!is.null(cl)) modularity(cl) else NA_real_,
+           n_communities = if (!is.null(cl)) length(cl) else NA_real_,
+           lcc_frac = max(comp$csize) / n,
+           mean_path = if (vcount(gl) > 1) mean_distance(gl, directed = FALSE, unconnected = FALSE) else NA_real_,
+           assort_family = if (m > 0) assortativity_nominal(g, fam_idx, directed = FALSE) else NA_real_,
+           within_family_frac = if (m > 0) mean(fam_idx[e[, 1]] == fam_idx[e[, 2]]) else NA_real_,
+           degree_centralization = centr_degree(g, loops = FALSE)$centralization)
+  out[is.nan(out)] <- NA_real_
+  out
+}
+
+clipz <- function(r) atanh(pmin(pmax(r, -0.999999), 0.999999))
+
+rep_stats <- function(UT, UA, fam, keep_R = FALSE) {
+  RT <- suppressWarnings(cor(t(UT), method = 'spearman')); RA <- suppressWarnings(cor(t(UA), method = 'spearman'))
+  RT[is.na(RT)] <- 0; RA[is.na(RA)] <- 0; diag(RT) <- 1; diag(RA) <- 1
+  ut <- upper.tri(RT); G <- nrow(RT)
+  mk <- function(R) t(vapply(defs, function(d) net_metrics(build_graph(R, d, fam)), numeric(length(metric_names))))
+  sT <- (rowSums(RT) - 1) / (G - 1); sA <- (rowSums(RA) - 1) / (G - 1)
+  o <- list(D = (clipz(RT) - clipz(RA))[ut], strT = sT, strA = sA, dstr = sT - sA,
+            metT = mk(RT), metA = mk(RA))
+  if (keep_R) { o$RT <- RT; o$RA <- RA }
+  o
+}
+
+to_arr <- function(lst, nm) array(unlist(lapply(lst, function(z) as.numeric(z[[nm]]))),
+                                  dim = c(length(defs), length(metric_names), length(lst)))
+
+# ---- рисунки ----
+plot_heatmaps <- function(RT, RA, fam, title) {
+  cols <- setNames(hcl.colors(length(unique(fam)), 'Dark 3'), sort(unique(fam)))
+  col_r <- colorRamp2(c(-1, 0, 1), c('#2166AC', 'white', '#B2182B'))
+  dz <- clipz(RT) - clipz(RA)
+  col_d <- colorRamp2(c(-1, 0, 1), c('#2166AC', 'white', '#B2182B'))
+  ha <- HeatmapAnnotation(family = fam, col = list(family = cols), show_annotation_name = FALSE)
+  la <- rowAnnotation(family = fam, col = list(family = cols), show_legend = FALSE, show_annotation_name = FALSE)
+  h <- function(M, nm, ttl, col, left = NULL) Heatmap(M, name = nm, col = col, cluster_rows = FALSE, cluster_columns = FALSE,
+                                                      show_row_names = FALSE, show_column_names = FALSE,
+                                                      top_annotation = ha, left_annotation = left, column_title = ttl)
+  draw(h(RA, 'rho (adjacent)', 'Adjacent', col_r, la) + h(RT, 'rho (tumor)', 'Tumor', col_r) +
+         h(dz, 'delta z', 'Tumor - adjacent', col_d), column_title = title)
+}
+plot_networks <- function(gT, gA, fam, title) {
+  cols <- setNames(hcl.colors(length(unique(fam)), 'Dark 3'), sort(unique(fam)))
+  a <- seq(0, 2 * pi, length.out = vcount(gT) + 1)[-1]; lay <- cbind(cos(a), sin(a))
+  op <- par(mfrow = c(1, 2), mar = c(1, 1, 2, 1)); on.exit(par(op))
+  for (nm in c('Adjacent', 'Tumor')) {
+    g <- if (nm == 'Tumor') gT else gA
+    hub <- names(sort(degree(g), decreasing = TRUE))[1:5]
+    plot(g, layout = lay, vertex.size = 4, vertex.label = ifelse(V(g)$name %in% hub, V(g)$name, NA),
+         vertex.label.cex = 0.6, vertex.color = cols[V(g)$family], vertex.frame.color = NA,
+         edge.width = 0.3 + 2 * E(g)$weight, edge.color = adjustcolor('grey30', 0.4),
+         main = paste(nm, '|', ecount(g), 'edges'))
+  }
+  mtext(title, outer = FALSE, side = 1, line = -1)
+  legend('bottomleft', legend = names(cols), pch = 21, pt.bg = cols, cex = 0.55, bty = 'n')
+}
+
+# ---- основной цикл по когортам ----
+topo_l <- list(); edge_l <- list(); hub_l <- list()
+for (p in cfg$projects) {
+  tryCatch({
+    x <- hsp_load_paired(p, cfg, min_pairs = par$min_pairs); if (is.null(x)) next
+    rk <- hsp_rank_matrix(x)
+    gp <- panel[panel$ensembl_id %in% rownames(rk$u), ]; gp <- gp[order(gp$family, gp$symbol), ]
+    UT <- rk$u[gp$ensembl_id, x$pairs$tumor, drop = FALSE]; UA <- rk$u[gp$ensembl_id, x$pairs$adjacent, drop = FALSE]
+    rownames(UT) <- rownames(UA) <- gp$symbol
+    fam <- setNames(gp$family, gp$symbol)
+    if (par$cpe_residualize) {
+      cpe <- tp$cpe[match(substr(x$pairs$tumor, 1, 15), tp$key)]; ok <- !is.na(cpe)
+      UT <- UT[, ok, drop = FALSE]; UA <- UA[, ok, drop = FALSE]; rc <- rank(cpe[ok])
+      rr <- function(M) { o <- t(apply(M, 1, function(v) resid(lm(rank(v) ~ rc)))); dimnames(o) <- dimnames(M); o }
+      UT <- rr(UT); UA <- rr(UA)
+    }
+    n <- ncol(UT); G <- nrow(UT)
+    message(p, ': ', n, ' пар, ', G, ' генов')
+    
+    obs <- rep_stats(UT, UA, fam, keep_R = TRUE)
+    # БИОЛОГИЧЕСКИЙ СМЫСЛ: бутстрэп по пациентам даёт интервалы; обмен меток опухоль/норма внутри пациента даёт нулевое распределение
+    boot <- mclapply(seq_len(par$n_boot), function(b) { i <- sample.int(n, replace = TRUE); rep_stats(UT[, i, drop = FALSE], UA[, i, drop = FALSE], fam) },
+                     mc.cores = par$cores, mc.set.seed = TRUE)
+    perm <- mclapply(seq_len(par$n_perm), function(b) {
+      sw <- runif(n) < 0.5; TT <- UT; AA <- UA; TT[, sw] <- UA[, sw]; AA[, sw] <- UT[, sw]
+      rep_stats(TT, AA, fam) }, mc.cores = par$cores, mc.set.seed = TRUE)
+    
+    dm_obs <- obs$metT - obs$metA
+    dm_boot <- to_arr(boot, 'metT') - to_arr(boot, 'metA'); dm_perm <- to_arr(perm, 'metT') - to_arr(perm, 'metA')
+    ci_lo <- apply(dm_boot, c(1, 2), quantile, probs = 0.025, na.rm = TRUE)
+    ci_hi <- apply(dm_boot, c(1, 2), quantile, probs = 0.975, na.rm = TRUE)
+    p_perm <- (1 + apply(abs(dm_perm) >= array(abs(dm_obs), dim = dim(dm_perm)), c(1, 2), sum, na.rm = TRUE)) / (dim(dm_perm)[3] + 1)
+    p_perm[is.na(dm_obs)] <- NA
+    topo_l[[p]] <- data.frame(project = p, expand.grid(def = defs, metric = metric_names, stringsAsFactors = FALSE),
+                              tumor = as.vector(obs$metT), adjacent = as.vector(obs$metA), delta = as.vector(dm_obs),
+                              ci_lo = as.vector(ci_lo), ci_hi = as.vector(ci_hi), p_perm = as.vector(p_perm))
+    
+    ij <- which(upper.tri(obs$RT), arr.ind = TRUE)
+    Dperm <- do.call(rbind, lapply(perm, `[[`, 'D'))
+    pe <- (1 + colSums(abs(Dperm) >= rep(abs(obs$D), each = nrow(Dperm)))) / (nrow(Dperm) + 1)
+    edge_l[[p]] <- data.frame(project = p, gene1 = rownames(UT)[ij[, 1]], gene2 = rownames(UT)[ij[, 2]],
+                              fam1 = fam[ij[, 1]], fam2 = fam[ij[, 2]], rho_tumor = obs$RT[ij], rho_adjacent = obs$RA[ij],
+                              delta_z = obs$D, p_perm = pe, fdr = p.adjust(pe, 'BH'))
+    
+    Sb <- do.call(rbind, lapply(boot, `[[`, 'dstr')); Sp <- do.call(rbind, lapply(perm, `[[`, 'dstr'))
+    ph <- (1 + colSums(abs(Sp) >= rep(abs(obs$dstr), each = nrow(Sp)))) / (nrow(Sp) + 1)
+    hub_l[[p]] <- data.frame(project = p, gene = rownames(UT), family = fam, strength_tumor = obs$strT, strength_adjacent = obs$strA,
+                             delta = obs$dstr, ci_lo = apply(Sb, 2, quantile, probs = 0.025, na.rm = TRUE),
+                             ci_hi = apply(Sb, 2, quantile, probs = 0.975, na.rm = TRUE), p_perm = ph, fdr = p.adjust(ph, 'BH'))
+    
+    gT <- build_graph(obs$RT, par$primary_def, fam); gA <- build_graph(obs$RA, par$primary_def, fam)
+    write_graph(gT, file.path(dir_out, 'graphml', paste0(p, '_tumor_', par$primary_def, '.graphml')), format = 'graphml')
+    write_graph(gA, file.path(dir_out, 'graphml', paste0(p, '_adjacent_', par$primary_def, '.graphml')), format = 'graphml')
+    pdf(file.path(dir_out, paste0('HSP13_', p, '.pdf')), width = 13, height = 6.5)
+    plot_heatmaps(obs$RT, obs$RA, fam, p); plot_networks(gT, gA, fam, p)
+    dev.off()
+  }, error = function(e) message('FAIL ', p, ': ', conditionMessage(e)))
+}
+
+# ---- сводка по когортам ----
+topo <- bind_rows(topo_l); edges <- bind_rows(edge_l); hubs <- bind_rows(hub_l)
+if (nrow(topo) == 0) stop('Нет результатов')
+write_tsv(topo, file.path(dir_out, 'HSP13_topology_by_cohort.tsv'))
+write_tsv(edges, file.path(dir_out, 'HSP13_edges_by_cohort.tsv'))
+write_tsv(hubs, file.path(dir_out, 'HSP13_hubs_by_cohort.tsv'))
+
+# равные веса когорт; интервал - бутстрэп по когортам
+pooled <- topo %>% group_by(def, metric) %>%
+  summarise(k = sum(!is.na(delta)), mean_delta = mean(delta, na.rm = TRUE),
+            lo = quantile(replicate(4999, mean(sample(na.omit(delta), replace = TRUE))), 0.025),
+            hi = quantile(replicate(4999, mean(sample(na.omit(delta), replace = TRUE))), 0.975), .groups = 'drop')
+write_tsv(pooled, file.path(dir_out, 'HSP13_topology_pooled.tsv'))
+
+conv <- edges %>% group_by(gene1, gene2, fam1, fam2) %>%
+  summarise(k = n(), n_up = sum(fdr < cfg$fdr & delta_z > 0), n_down = sum(fdr < cfg$fdr & delta_z < 0),
+            mean_delta_z = mean(delta_z), .groups = 'drop') %>% arrange(desc(pmax(n_up, n_down)))
+write_tsv(conv, file.path(dir_out, 'HSP13_edge_convergence.tsv'))
+
+pt <- topo %>% filter(def == par$primary_def) %>% mutate(cancer = sub('^TCGA-', '', project), sig = p_perm < 0.05)
+g <- ggplot(pt, aes(delta, cancer, colour = sig)) + geom_vline(xintercept = 0, linetype = 2) +
+  geom_pointrange(aes(xmin = ci_lo, xmax = ci_hi)) + facet_wrap(~ metric, scales = 'free_x') +
+  scale_colour_manual(values = c(`TRUE` = '#B2182B', `FALSE` = 'grey50'), name = 'perm p < 0.05') +
+  labs(x = 'tumor - adjacent (bootstrap 95% CI)', y = NULL, title = paste('Topology, network:', par$primary_def)) +
+  theme_bw(base_size = 9)
+ggsave(file.path(dir_out, 'HSP13_topology_forest.pdf'), g, width = 12, height = 9)
+ggsave(file.path(dir_out, 'HSP13_topology_forest.png'), g, width = 12, height = 9, dpi = 300)
+writeLines(capture.output(sessionInfo()), file.path(dir_out, 'sessionInfo_HSP13.txt'))
+message('HSP13 завершён')

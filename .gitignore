@@ -1,7 +1,41 @@
+# R / RStudio
+.Rproj.user/
 .Rhistory
 .RData
-.Rproj.user/
-data/raw/
-data/gdc/
-results/
+.Ruserdata
+.Renviron
+.Rapp.history
+*.Rcheck/
+
+# macOS / редакторы
+.DS_Store
+~$*
+
+# Секреты
+*.token
+.env
+
+# Тяжёлые и воспроизводимые данные (структура сохраняется через .gitkeep)
+data/raw/*
+data/gdc/*
+data/clinical/*
+data/recount3/*
+data/external/*
+data/processed/*
+results/**
+!results/**/
+!results/**/.gitkeep
 *.rds
+*.RDS
+*.bam
+*.fastq.gz
+
+# LaTeX / временные файлы рукописи
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# Сохранять маркеры пустых папок
+!.gitkeep

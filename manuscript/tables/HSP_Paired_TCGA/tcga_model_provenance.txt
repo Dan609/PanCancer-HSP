@@ -1,0 +1,33 @@
+Projects: TCGA-BLCA TCGA-BRCA TCGA-CHOL TCGA-COAD TCGA-ESCA TCGA-HNSC TCGA-KICH TCGA-KIRC TCGA-KIRP TCGA-LIHC TCGA-LUAD TCGA-LUSC TCGA-PRAD TCGA-READ TCGA-STAD TCGA-THCA TCGA-UCEC
+Primary reporting threshold >=10 pairs; exploratory 5-9; neither guarantees power.
+Raw unstranded counts; patient fixed effects; limma-voom with robust empirical Bayes; edgeR TMM; whole-transcriptome mean-variance estimation.
+Scores: centered normalized within-sample gene ranks, fixed filtered protein-coding universe within project; compare paired differences within projects only.
+HSP score: mean across 8 equally weighted chaperome families; HSF1 score: Reactome curated; ER/UPR: full Hallmark set intersect score universe.
+FDR_HSP_primary_pan adjusts all tested gene x project combinations in primary tier; FDR_score_primary_pan adjusts all primary score x project tests.
+07263d543231b36a1ceed6448fa103b9 tcga_file_sample_manifest.tsv
+e651e46313acab7578578d5ec17bbaad tcga_paired_cohort_inventory.tsv
+232f8e903895b01f0db8e120be93771b HALLMARK_UNFOLDED_PROTEIN_RESPONSE.gmt
+4650d0b89bebc3ff9320d6875a2d1018 panel_HSP.tsv
+R version 4.6.1 (2026-06-24)
+Platform: aarch64-apple-darwin23
+Running under: macOS Golden Gate 27.2.1
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] ru_RU/ru_RU/ru_RU/C/ru_RU/ru_RU
+
+time zone: Europe/Moscow
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] edgeR_4.10.7        limma_3.68.5        data.table_1.18.6.1
+
+loaded via a namespace (and not attached):
+[1] compiler_4.6.1  tools_4.6.1     grid_4.6.1      locfit_1.5-9.12
+[5] lattice_0.23-1  statmod_1.5.2  

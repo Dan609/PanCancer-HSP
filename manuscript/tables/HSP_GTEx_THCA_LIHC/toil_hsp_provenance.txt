@@ -1,0 +1,33 @@
+Toil (2016-09-03), log2(TPM+0.001); no merge with GDC counts and no source correction.
+One sample per donor within group; ambiguous GTEx donor/tissue units excluded. Cross-source tests: Welch, no covariate adjustment; Toil matched bridge: paired t.
+Fixed within-project universe: unique Toil Ensembl features, GENCODE v36 protein-coding, TPM >=1 in >=20% of one or more groups; same for all contrasts.
+FDR_external: BH across 2 cohorts x 2 external contrasts; separate families for panel genes and scores. Secondary contrasts not in FDR_external.
+Differences on transformed TPM are not count-model log2 fold changes, especially near the pseudocount.
+547513a60c8ddb7b4e6edd1d03fd2224 toil_expression.tsv.gz
+8c1cb36af43e5d335748b7582a7e3937 toil_features.tsv
+5e940452a8b8a5f506754639b1a515ce toil_sample_manifest.tsv
+7225fd335f17cbc37d48809e48853882 toil_extraction_provenance.txt
+4650d0b89bebc3ff9320d6875a2d1018 panel_HSP.tsv
+R version 4.6.1 (2026-06-24)
+Platform: aarch64-apple-darwin23
+Running under: macOS Golden Gate 27.2.1
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] ru_RU/ru_RU/ru_RU/C/ru_RU/ru_RU
+
+time zone: Europe/Moscow
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] data.table_1.18.6.1
+
+loaded via a namespace (and not attached):
+[1] compiler_4.6.1    tools_4.6.1       R.methodsS3_1.8.2 R.utils_2.13.0   
+[5] matrixStats_1.5.0 R.oo_1.27.1      

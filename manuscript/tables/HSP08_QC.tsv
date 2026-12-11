@@ -1,0 +1,13 @@
+cancer	n_tumor	n_OS	events	stage_fraction	status
+"COAD"	288	282	69	0.964539007092199	"eligible"
+"GBM"	153	152	120	0	"eligible"
+"KIRC"	530	528	173	0.994318181818182	"eligible"
+"KIRP"	288	285	44	0.894736842105263	"eligible"
+"LGG"	509	504	114	0	"eligible"
+"LIHC"	369	363	128	0.933884297520661	"eligible"
+"LUAD"	513	500	181	0.984	"eligible"
+"LUSC"	498	491	207	0.991853360488798	"eligible"
+"PAAD"	178	177	93	0.983050847457627	"eligible"
+"PRAD"	495	495	10	0	"insufficient_events"
+"STAD"	414	388	156	0.961340206185567	"eligible"
+"THCA"	504	503	16	0.996023856858847	"insufficient_events"

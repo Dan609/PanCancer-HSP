@@ -1,0 +1,3 @@
+project	n_GTEx	n_adjacent	n_tumor	n_pairs	n_rank_universe	n_HSP_testable	n_HSP_score	n_HSF1	n_UPR	family_coverage
+"THCA"	265	59	504	59	14989	98	95	10	105	"CCT:9;Co_chaperone:15;DNAJ:43;HSPA:12;HSPB:6;HSPC:4;HSPD_HSPE:2;HSPH:4"
+"LIHC"	108	50	369	50	13609	100	97	10	106	"CCT:9;Co_chaperone:15;DNAJ:43;HSPA:12;HSPB:8;HSPC:4;HSPD_HSPE:2;HSPH:4"

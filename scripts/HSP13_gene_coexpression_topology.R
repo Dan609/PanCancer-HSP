@@ -1,5 +1,5 @@
 # HSP13_gene_coexpression_topology.R
-# Вход: data/raw/<project>_se.rds (HSP02), data/panels/panel_HSP_checked.tsv (HSP01)
+# Вход: checksum-verified GDC STAR counts via B10 manifest, data/panels/panel_HSP.tsv.
 # Выход: results/HSP13/*.tsv (топология, рёбра, хабы, сводка), graphml, PDF с heatmap и сетями
 # Установка: install.packages(c('igraph','readr','dplyr','tidyr','ggplot2','circlize','here'));
 #            BiocManager::install(c('ComplexHeatmap','TCGAbiolinks'))
@@ -115,8 +115,8 @@ plot_networks <- function(gT, gA, fam, title) {
   op <- par(mfrow = c(1, 2), mar = c(1, 1, 2, 1)); on.exit(par(op))
   for (nm in c('Adjacent', 'Tumor')) {
     g <- if (nm == 'Tumor') gT else gA
-    hub <- names(sort(degree(g), decreasing = TRUE))[1:5]
-    plot(g, layout = lay, vertex.size = 4, vertex.label = ifelse(V(g)$name %in% hub, V(g)$name, NA),
+    hub <- names(head(sort(igraph::degree(g), decreasing = TRUE), 5L))
+    igraph::plot.igraph(g, layout = lay, vertex.size = 4, vertex.label = ifelse(V(g)$name %in% hub, V(g)$name, NA),
          vertex.label.cex = 0.6, vertex.color = cols[V(g)$family], vertex.frame.color = NA,
          edge.width = 0.3 + 2 * E(g)$weight, edge.color = adjustcolor('grey30', 0.4),
          main = paste(nm, '|', ecount(g), 'edges'))
@@ -128,7 +128,7 @@ plot_networks <- function(gT, gA, fam, title) {
 # ---- основной цикл по когортам ----
 topo_l <- list(); edge_l <- list(); hub_l <- list()
 for (p in cfg$projects) {
-  tryCatch({
+  tryCatch(withCallingHandlers({
     x <- hsp_load_paired(p, cfg, min_pairs = par$min_pairs); if (is.null(x)) next
     rk <- hsp_rank_matrix(x)
     gp <- panel[panel$ensembl_id %in% rownames(rk$u), ]; gp <- gp[order(gp$family, gp$symbol), ]
@@ -146,12 +146,21 @@ for (p in cfg$projects) {
     
     obs0 <- adjust(UT,UA,cpe); obs <- rep_stats(obs0$T, obs0$A, fam, keep_R = TRUE)
     # БИОЛОГИЧЕСКИЙ СМЫСЛ: бутстрэп по пациентам даёт интервалы; обмен меток опухоль/норма внутри пациента даёт нулевое распределение
-    boot <- mclapply(seq_len(par$n_boot), function(b) { i <- sample.int(n, replace = TRUE); a<-adjust(UT[,i,drop=FALSE],UA[,i,drop=FALSE],cpe[i]);rep_stats(a$T,a$A,fam) },
-                     mc.cores = par$cores, mc.set.seed = TRUE)
+    # Generate random indices serially so results do not depend on worker count.
+    boot_indices <- replicate(par$n_boot, sample.int(n, replace = TRUE), simplify = FALSE)
+    boot <- mclapply(boot_indices, function(i) {
+      a <- adjust(UT[,i,drop=FALSE], UA[,i,drop=FALSE], cpe[i]); rep_stats(a$T,a$A,fam)
+    }, mc.cores = par$cores, mc.set.seed = FALSE)
+    # Exchangeability of paired tissue labels is stronger than equality of correlations alone.
     # Adjusted branch is bootstrap-only: observed-label residuals are not exchangeable.
-    perm <- if(par$cpe_residualize)list(obs) else mclapply(seq_len(par$n_perm), function(b) {
-      sw <- runif(n) < 0.5; TT <- UT; AA <- UA; TT[, sw] <- UA[, sw]; AA[, sw] <- UT[, sw]
-      rep_stats(TT, AA, fam) }, mc.cores = par$cores, mc.set.seed = TRUE)
+    perm <- if (par$cpe_residualize) list(obs) else {
+      swaps <- replicate(par$n_perm, runif(n) < 0.5, simplify = FALSE)
+      mclapply(swaps, function(sw) {
+        TT <- UT; AA <- UA; TT[, sw] <- UA[, sw]; AA[, sw] <- UT[, sw]
+        rep_stats(TT, AA, fam)
+      }, mc.cores = par$cores, mc.set.seed = FALSE)
+    }
+    stopifnot(all(vapply(c(boot, perm), function(r) is.list(r) && !is.null(r$D), logical(1))))
     
     dm_obs <- obs$metT - obs$metA
     dm_boot <- to_arr(boot, 'metT') - to_arr(boot, 'metA'); dm_perm <- to_arr(perm, 'metT') - to_arr(perm, 'metA')
@@ -185,13 +194,17 @@ for (p in cfg$projects) {
     pdf(file.path(dir_out, paste0('HSP13_', p, '.pdf')), width = 13, height = 6.5)
     plot_heatmaps(obs$RT, obs$RA, fam, p); plot_networks(gT, gA, fam, p)
     dev.off()
-  }, error = function(e) stop(p, ': ', conditionMessage(e),call.=FALSE))
+  }, error = function(e) {
+    if (Sys.getenv('HSP_DEBUG') == '1') print(sys.calls())
+  }), error = function(e) stop(p, ': ', conditionMessage(e),call.=FALSE))
 }
 
 # ---- сводка по когортам ----
 topo <- bind_rows(topo_l); edges <- bind_rows(edge_l); hubs <- bind_rows(hub_l)
 if (nrow(topo) == 0) stop('Нет результатов')
+stopifnot(identical(names(qc), cfg$projects))
 topo$fdr<-p.adjust(topo$p_perm,'BH');write_tsv(bind_rows(qc),file.path(dir_out,'HSP13_QC.tsv'))
+writeLines(c(paste('Seed:', par$seed), paste('Workers:', par$cores), paste('Mode:', mode), paste('Projects:', paste(cfg$projects, collapse=','))), file.path(dir_out,'HSP13_run_parameters.txt'))
 write_tsv(topo, file.path(dir_out, 'HSP13_topology_by_cohort.tsv'))
 write_tsv(edges, file.path(dir_out, 'HSP13_edges_by_cohort.tsv'))
 write_tsv(hubs, file.path(dir_out, 'HSP13_hubs_by_cohort.tsv'))

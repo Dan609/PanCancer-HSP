@@ -1,5 +1,5 @@
 # HSP14_pca_hsp.R
-# Вход: data/raw/<project>_se.rds (HSP02), data/panels/panel_HSP_checked.tsv (HSP01),
+# Вход: checksum-verified GDC STAR counts via B10 manifest, data/panels/panel_HSP.tsv,
 #       scripts/utils/hsp_paired_input.R
 # Выход: results/HSP14/*.tsv, HSP14_*.pdf/png
 # Установка: install.packages(c('vegan','permute','ggplot2','ggrepel','dplyr','tidyr','readr','circlize','here'));
@@ -67,7 +67,9 @@ for (p in cfg$projects) {
                  p_perm = (1 + sum(abs(null) >= abs(obs))) / (par$n_perm + 1))
     }))
     
-    ## PERMANOVA: перестановки меток только внутри пациента
+    ## PERMANOVA: перестановки меток только внутри пациента.
+    ## Расстояния в пространстве стандартизованных rank features; эффект не отделяет
+    ## сдвиг центра группы от различий дисперсии и не тестирует сетевые рёбра.
     dd <- dist(X)
     ad <- adonis2(dd ~ patient + cond, data = meta, permutations = how(nperm = par$n_perm, blocks = meta$patient), by='margin')
     perm_l[[p]] <- data.frame(project = p, n_pairs = n, R2 = ad['cond','R2'], F = ad['cond','F'], p = ad['cond','Pr(>F)'])
@@ -76,7 +78,9 @@ for (p in cfg$projects) {
     cpe<-hsp_cpe(x$pairs$tumor); ok<-is.finite(cpe)
     if(sum(ok)>=par$min_pairs && sd(cpe[ok])>0){
       t0<-UT[,ok,drop=FALSE];a0<-UA[,ok,drop=FALSE]
-      # Compare dispersion of paired differences on identical pairs; slopes removed within tissue.
+      # Descriptive sensitivity of centered paired differences, using the same pairs and genes.
+      # CPE is a tumor-derived pair-level proxy; this does not estimate adjacent purity
+      # or provide a CPE-adjusted PERMANOVA. Tissue-wise slopes preserve mean shifts.
       raw<-t(t0-a0); adj<-t(hsp_residualize(t0,cpe[ok])-hsp_residualize(a0,cpe[ok]))
       stopifnot(max(abs(colMeans(raw)-colMeans(adj)))<1e-10)
       cpe_l[[p]]<-bind_rows(lapply(list(complete=raw,CPE_adjusted=adj),function(M){s<-svd(scale(M,scale=FALSE),nu=0,nv=0)$d^2;data.frame(project=p,n_pairs=nrow(M),n_genes=ncol(M),pc1_fraction=s[1]/sum(s),pc2_fraction=s[2]/sum(s),total_variance=sum(s)/(nrow(M)-1))}),.id='model')

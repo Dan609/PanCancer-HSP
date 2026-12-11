@@ -94,13 +94,37 @@ RMST adjusted & 6 & 67\% & $-0.20$ & $-0.55$ to +0.16\\
 \end{longtable}
 \endgroup
 
+\begingroup
+\small
+\begin{longtable}{@{}lrrrr@{}}
+\caption{Direction of paired tumor-minus-adjacent score estimates in GDC and Toil. Each sign pair is GDC/Toil; signs use unrounded effects, regardless of statistical significance. The two COAD reference comparisons share the same matched Toil estimate and contribute only once. The number of pairs and the expression universe can differ between resources.}\label{tab:bridgegdc}\\
+\toprule
+Cohort & Pairs (GDC/Toil) & HSP & HSF1 response & ER/UPR \\
+\midrule\endhead
+COAD & 38/23 & $+/-$ & $-/-$ & $+/+$ \\
+KIRC & 72/72 & $-/-$ & $+/+$ & $+/+$ \\
+KIRP & 32/32 & $-/-$ & $+/+$ & $+/+$ \\
+LIHC & 50/50 & $+/+$ & $+/+$ & $+/+$ \\
+LUAD & 52/52 & $+/-$ & $-/-$ & $+/+$ \\
+LUSC & 51/50 & $+/+$ & $-/-$ & $+/+$ \\
+PRAD & 50/50 & $-/-$ & $-/-$ & $+/+$ \\
+STAD & 33/32 & $-/-$ & $-/-$ & $+/+$ \\
+THCA & 59/59 & $-/-$ & $-/-$ & $-/-$ \\
+\midrule
+Agreement & & 7/9 & 9/9 & 9/9 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
 \subsection*{Companion analysis tables}
-The paths below refer to the local manuscript bundle or the project tree. Links require the files to accompany the PDF and may be blocked by a PDF viewer's local-file settings. Participant/sample-level files, full manifests, and analytic caches are reproducibility inputs, not proposed publication attachments.
+All paths are relative to the root of the private repository. Participant/sample-level files, full manifests, and analytic caches are reproducibility inputs, not proposed publication attachments. Re-running the paired analyses requires access to the original STAR counts and selection manifest; the aggregate companion tables alone are not sufficient.
+\begingroup
+\renewcommand{\datalink}[2]{#2 (\file{manuscript/#1})}
 \begin{longtable}{@{}p{0.29\linewidth}p{0.67\linewidth}@{}}
 \toprule
 \textbf{Data block} & \textbf{Contents and reading key}\\
 \midrule\endhead
-Panel and mapping & \datalink{../data/panels/panel_HSP.tsv}{Panel v0.1}; companion coverage, historical-list reconciliation, source checksums, and GMT are in the same project directory. Clinical or functional evidence cannot be inferred from the annotation flags. \\
+Panel and mapping & Panel v0.1 (\file{data/panels/panel_HSP.tsv}); companion coverage, historical-list reconciliation, source checksums, and GMT are in the same project directory. Clinical or functional evidence cannot be inferred from the annotation flags. \\
 GDC eligibility and reproducibility & \datalink{tables/HSP_Paired_TCGA/tcga_paired_cohort_inventory.tsv}{Project inventory}; file-to-aliquot manifest and run QC record eligibility, pairs, feature coverage, library sizes, and hashes. \\
 Paired GDC effect and sensitivity & \datalink{tables/HSP_Paired_TCGA/tcga_de_HSP.tsv}{Gene effects}, \datalink{tables/HSP_Paired_TCGA/tcga_score_paired_tests.tsv}{score contrasts}, and \datalink{tables/HSP_Paired_TCGA/tcga_score_sensitivity.tsv}{Wilcoxon/leave-one-pair-out}. Gene tables distinguish transcriptome, within-panel, and primary pan-cancer BH families; score tables include CIs and sizes. \\
 External Toil pilot & \datalink{tables/HSP_GTEx_THCA_LIHC/toil_hsp_qc.tsv}{QC}, \datalink{tables/HSP_GTEx_THCA_LIHC/toil_hsp_gene_contrasts.tsv}{genes}, \datalink{tables/HSP_GTEx_THCA_LIHC/toil_hsp_score_contrasts.tsv}{scores}, \datalink{tables/HSP_GTEx_THCA_LIHC/toil_score_sex_sensitivity.tsv}{sex standardization}. The first group minus the second sets the sign. \\
@@ -116,6 +140,7 @@ TME and Rho/PP2A & \datalink{tables/HSP10_signature_coverage.tsv}{Coverage}, \da
 \bottomrule
 \end{longtable}
 
-\datalink{../docs/reproduce_hsp_pipeline.md}{Primary reproduction commands} and \datalink{../docs/methods/hsp05_10.md}{secondary reproduction commands} document executable stages and environment requirements. The \datalink{figures/HSP_Figure_and_Table_Legends.md}{primary legends} and \datalink{figures/HSP05_10_Figure_and_Table_Legends.md}{secondary legends} provide field-level descriptions and further figure notes.
+Primary and secondary reproduction commands are documented in \file{docs/reproduce_hsp_pipeline.md}, \file{docs/methods/hsp05_10.md}, and \file{docs/methods/hsp11_chaperome_network.md}. The \datalink{figures/HSP_Figure_and_Table_Legends.md}{primary legends} and \datalink{figures/HSP05_10_Figure_and_Table_Legends.md}{secondary legends} provide field-level descriptions and further figure notes.
+\endgroup
 
 

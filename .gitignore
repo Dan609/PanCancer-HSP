@@ -1,0 +1,7 @@
+.Rhistory
+.RData
+.Rproj.user/
+data/raw/
+data/gdc/
+results/
+*.rds

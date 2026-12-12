@@ -75,12 +75,14 @@ fam=list(dict.fromkeys([e['family1'] for e in edges]+[e['family2'] for e in edge
 mat=np.full((8,8),np.nan)
 for e in edges:
     mat[fam.index(e['family2']),fam.index(e['family1'])]=float(e['delta_z'])
-lim=max(abs(vals(edges,'delta_z'))); im=a.imshow(mat, cmap=cmap, norm=TwoSlopeNorm(0,-lim,lim), aspect='auto')
+lim=max(abs(vals(edges,'delta_z')))
+im=a.pcolormesh(np.arange(9)-.5,np.arange(9)-.5,np.ma.masked_invalid(mat),cmap=cmap,norm=TwoSlopeNorm(0,-lim,lim),shading='flat',rasterized=False)
+a.invert_yaxis()
 for e in edges:
     if float(e['q'])<.05: a.plot(fam.index(e['family1']),fam.index(e['family2']),'k.',ms=4)
 a.set_xticks(range(8),[short.get(k,k) for k in fam],rotation=48,ha='right',rotation_mode='anchor',fontsize=7.4)
 a.set_yticks(range(8),[short.get(k,k) for k in fam],fontsize=7.4); a.tick_params(length=0)
-c=fig.colorbar(im,cax=fig.add_axes([.866,.780,.013,.160]),ticks=[-.4,0,.4]); c.set_label('Δ Fisher z',labelpad=2); c.ax.tick_params(labelsize=7.4,pad=1)
+c=fig.colorbar(im,cax=fig.add_axes([.866,.780,.013,.160]),ticks=[-.4,0,.4]); c.solids.set_rasterized(False); c.set_label('Δ Fisher z',labelpad=2); c.ax.tick_params(labelsize=7.4,pad=1)
 # C: average the displayed cohort fractions for the descriptive overlay only.
 tag('C','Positive-edge graph',.025,.683)
 a=axis([.082,.515,.214,.135]); topo=read('HSP11_threshold_components')
@@ -143,13 +145,14 @@ for i,(m,p) in enumerate((m,p) for m in models for p in projects):
         if (m,p,s) not in lookup: continue
         r=lookup[m,p,s]; ms[i,j]=float(r['rho']);
         if float(r['q'])<.05: sig.append((j,i))
-im=a.imshow(ms,cmap=cmap,vmin=-1,vmax=1,aspect='auto');
+im=a.pcolormesh(np.arange(ms.shape[1]+1)-.5,np.arange(ms.shape[0]+1)-.5,np.ma.masked_invalid(ms),cmap=cmap,vmin=-1,vmax=1,shading='flat',rasterized=False)
+a.invert_yaxis()
 if sig:
     xx,yy=zip(*sig); a.scatter(xx,yy,c='black',s=4,linewidths=0)
 a.set_yticks(range(9),projects*3,fontsize=7.6); a.set_xticks(range(len(markers)),[shortm.get(s,s) for s in markers],rotation=47,ha='right',rotation_mode='anchor',fontsize=7.4); a.tick_params(length=0,pad=2)
 for y in [2.5,5.5]: a.axhline(y,color='white',lw=1)
 for y,text in zip([.170,.130,.090],['All tumors','CPE complete','CPE adjusted']): fig.text(.035,y,text,va='center',ha='left',fontsize=7.8)
-c=fig.colorbar(im,cax=fig.add_axes([.907,.073,.013,.103]),ticks=[-1,0,1]); c.set_label('Spearman ρ',labelpad=2); c.ax.tick_params(labelsize=7.5,pad=1)
+c=fig.colorbar(im,cax=fig.add_axes([.907,.073,.013,.103]),ticks=[-1,0,1]); c.solids.set_rasterized(False); c.set_label('Spearman ρ',labelpad=2); c.ax.tick_params(labelsize=7.5,pad=1)
 
 args.output.parent.mkdir(parents=True,exist_ok=True)
 fig.savefig(args.output,metadata={'Title':'Figure 5. Chaperone-family coexpression and separate exploratory associations'})

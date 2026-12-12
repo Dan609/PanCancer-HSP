@@ -23,8 +23,8 @@
 ## Author and release decisions
 
 - Confirm affiliations, corresponding author/ORCIDs, CRediT roles, funding and funder role, acknowledgments, ethics/consent wording, competing interests and relevant coauthor publications, and AI-use disclosure. Confirm submission and preprint status separately for the cover letter.
-- Decide how to give reviewers access to the private GitHub repository. If authors approve deposit, verify archived contents, license, tag/commit and checksums, then replace the Zenodo DOI placeholder. Neither public release nor DOI assignment was performed.
-- Complete Hadizadeh Esfahani 2018 (PMC5766242) and Yang 2026 (PMC13674402) from author-approved metadata; the two entries currently contain only fields supplied in the audit.
+- Decide how to give reviewers access to the private GitHub repository. An MIT `LICENSE` is tracked in the current commit but is absent from the existing full HSP13/HSP14 ZIP. If authors approve deposit, refresh the archive, verify its license, contents, tag/commit and checksums, then replace the Zenodo DOI placeholder. Neither public release nor DOI assignment was performed.
+- [x] Completed Hadizadeh Esfahani 2018 (PMC5766242) and Yang 2026 (PMC13674402) using the published records and author-supplied DOIs.
 
 ## Journal reformat checklist (after selection)
 

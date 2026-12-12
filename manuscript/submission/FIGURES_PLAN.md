@@ -1,15 +1,13 @@
 # Main figure plan
 
-All placements use vector PDFs in `manuscript/data/` through the LaTeX `\graphicspath`. The original assets are unchanged. There are five main figures before `\appendix`; Figure 5 uses one float and one composite PDF.
+The five main figures each use one float, one caption and one `FigureN_compact.pdf` in `manuscript/data/`. The source PDFs are 6.75 × 7.5 inches, with bold 15 pt panel letters and embedded fonts. LaTeX caps each graphic at 0.78 of text height. Original assets in `manuscript/figures/` and the supplementary figures are retained.
 
-| Figure | Panels and existing files | Layout |
+| Figure | Panels | Saved inputs in `manuscript/tables/` |
 |---|---|---|
-| 1, `fig:design` | A `Fig01_TCGA_pair_inventory.pdf`; B `Fig02_TCGA_score_forest.pdf` | Panel A is displayed at exactly twice its previous linear scale (from 0.24 to 0.48 of text height; the source is square and fits the text width). Panel B is unchanged. |
-| 2, `fig:genes` | A `Fig03_TCGA_gene_heatmap.pdf`; B `HSP07_gene_breadth.pdf` | Stacked 0.40 / 0.30; retain heatmap space for cohort and gene labels. |
-| 3, `fig:gtex` | A `Fig07a_Toil_score_forest_pilot.pdf`; B `Fig07b_Toil_score_forest_extension.pdf` | Stacked 0.22 / 0.47; prioritize the larger extension panel. |
-| 4, `fig:robust` | A `Fig11_Toil_matched_subset.pdf`; B `HSP06_purity.pdf` | Stacked 0.42 / 0.27; no visual claim based on the CPE result beyond the displayed subset. |
-| 5, `fig:network` | `Figure5_compact.pdf`, panels A–H in four rows (A/B, C/D/E, F/G, H) | Redrawn at 6.75 × 7.5 inches from saved aggregate tables by `scripts/HSP15_render_manuscript_figure5.py`. Panel letters are 15 pt in the PDF; most plot labels are 7–8 pt. LaTeX caps the graphic at 0.78 of text height, leaving room for one normal-size caption. |
+| 1, `fig:design` | A, candidate-case inventory; B, paired score estimates; C, leave-one-pair-out ranges | Paired TCGA inventory, score tests and score sensitivity |
+| 2, `fig:genes` | A, all gene effects; B, breadth; C, family medians; D, selected transcripts | Paired TCGA DE, HSP07 gene summary, HSP05 family effects and HSP12 selected transcripts |
+| 3, `fig:gtex` | A, pilot and extension external contrasts; B, sample counts; C, sex-standardized pilot estimates | Toil pilot and extension score contrasts and QC, plus pilot sex sensitivity |
+| 4, `fig:robust` | A, matched-tumor comparator contrasts; B, high-purity paired shifts; C, gene-level comparator concordance | Toil secondary matched-subset contrasts and HSP06 purity and concordance summaries |
+| 5, `fig:network` | A–H, coexpression, survival and marker associations | Saved HSP08–HSP11 aggregate tables |
 
-Supplement captions and labels retain their independent `S` numbering. The supplement includes the existing supporting figures and a separate pipeline diagram. The eight Figure 5 panels were redrawn without replacing the original graphics or rerunning statistical models.
-
-**Post-build visual gate:** inspect a final-size proof, particularly the edge matrix (5B), network sensitivity axes (5C–E), survival labels (5F–G) and marker labels (5H). Current dimensions are maximum boxes, not verified font sizes. Verify the selected journal’s minimum final type size and confirm the single float fits on one page after compilation.
+Rebuild Figures 1–4 with `scripts/HSP16_render_manuscript_figures1_4.py` and Figure 5 with `scripts/HSP15_render_manuscript_figure5.py`. Neither script refits a statistical model. Supplement figure numbering is unchanged. Check journal-specific minimum type sizes after the final submission width is known.

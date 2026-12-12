@@ -1,5 +1,6 @@
 # Editorial revision changelog
 
+- **Compact Figures 1–5.** Redrew Figures 1–4 from saved aggregate TSVs, incorporated supplementary summaries, and updated main-text callouts and captions. Converted the two Figure 5 heatmaps and their color bars to vector graphics. Compiled a proof with each main figure and its caption on one page; no statistical models were rerun.
 - **Figure 5 single-page revision.** Redrew all eight panels as a compact vector composite from saved aggregate tables, using `scripts/HSP15_render_manuscript_figure5.py`. Replaced the three continued floats with one float and one full-size caption; Figure 1 was unchanged in this revision.
 
 - **Full audit follow-up.** Added the BH family map and a software table for verified expanded-run versions. Clarified HSP11 resampling and seed, voom weights and patient effects, Cox tie handling and eligibility, ssGSEA normalization, and the scope of HSF1 and transport interpretations. Added the Cox omission result to Conclusions and clarified why the HSP13 KICH interval and permutation result need not agree. Reordered supporting figures by first call-out without changing the assets.

@@ -299,9 +299,9 @@ PCA of the paired differences $D_{ig}=u_{g,T,i}-u_{g,A,i}$ (centered) describes 
 
 PanCancer-HSP/
 ├── data/
-│   ├── clinical/  [свернуто: 2 файлов, 0 подкаталогов, 2.3 MB]
-│   ├── external/  [свернуто: 21 файлов, 3 подкаталогов, 300.6 MB]
-│   ├── gdc/  [свернуто: 2 файлов, 0 подкаталогов, 4.1 MB]
+│   ├── clinical/  [2.3 MB]
+│   ├── external/  [300.6 MB]
+│   ├── gdc/  [4.1 MB]
 │   ├── panels/
 │   │   ├── .gitkeep  (0.0 B)
 │   │   ├── HSP_GTEx_extension_cohorts.tsv  (650.0 B)
@@ -314,9 +314,9 @@ PanCancer-HSP/
 │   │   ├── panel_HSP.tsv  (24.6 KB)
 │   │   ├── README.md  (599.0 B)
 │   │   └── tme_signatures_exploratory.gmt  (990.0 B)
-│   ├── processed/  [свернуто: 1 файлов, 0 подкаталогов, 0.0 B]
-│   ├── raw/  [свернуто: 1 файлов, 0 подкаталогов, 0.0 B]
-│   └── recount3/  [свернуто: 1 файлов, 0 подкаталогов, 0.0 B]
+│   ├── processed/  [0.0 B]
+│   ├── raw/  [0.0 B]
+│   └── recount3/  [0.0 B]
 ├── docs/
 │   ├── literature/
 │   │   └── .gitkeep  (0.0 B)

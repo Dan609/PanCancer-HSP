@@ -117,7 +117,7 @@ A patient enters the primary analysis if exactly one primary tumor (TCGA sample 
 Raw unstranded counts are filtered with `edgeR::filterByExpr` and normalized by TMM. After `voom`, the $\log_2$-CPM value $y_{gs}$ follows
 
 $$
-y_{gs}=\alpha_{g,p(s)}+\beta_g\,t_s+\varepsilon_{gs},\qquad \operatorname{Var}(\varepsilon_{gs})=\frac{\sigma_g^2}{w_{gs}},
+y_{gs}=\alpha_{g,p(s)}+\beta_g t_s+\varepsilon_{gs},\qquad \mathrm{Var}(\varepsilon_{gs})=\frac{\sigma_g^2}{w_{gs}},
 $$
 
 where $p(s)$ is the patient of sample $s$ (patient fixed effects), $t_s=1$ for tumor and $0$ for adjacent tissue, $w_{gs}$ are voom precision weights and $\beta_g$ is the tumor-minus-adjacent $\log_2$ fold change. Robust empirical-Bayes moderation shrinks the gene-wise variance toward a prior:
@@ -159,7 +159,7 @@ For patient $i$, $d_i=S_{i,T}-S_{i,A}$. With $\bar d=n^{-1}\sum d_i$ and sample 
 
 $$
 t=\frac{\bar d}{s_d/\sqrt n}\sim t_{n-1},\qquad
-\mathrm{CI}_{95\%}=\bar d\pm t_{n-1,\,0.975}\frac{s_d}{\sqrt n}.
+\mathrm{CI}_{0.95}=\bar d\pm t_{n-1,0.975}\frac{s_d}{\sqrt n}.
 $$
 
 The 45 primary score-by-cohort tests ($3$ scores $\times$ $15$ cohorts) form one Benjamini-Hochberg family: with ordered p-values $p_{(1)}\le\dots\le p_{(M)}$, all hypotheses up to the largest $k$ with $p_{(k)}\le kq/M$ are rejected at level $q=0.05$. Robustness is assessed with the Wilcoxon signed-rank test (separate BH family) and with leave-one-pair-out means

@@ -10,6 +10,8 @@
 \usepackage[dvipsnames]{xcolor}
 \usepackage{xurl}
 \usepackage{etoolbox}
+\newtoggle{showcover}\toggletrue{showcover}
+\providecommand{\tbd}[1]{\textcolor{red}{[#1]}}
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 % --- счётчик компиляций: v.0.01, v.0.02, ... ---
 \newcount\buildnum
@@ -402,4 +404,21 @@ Source RNA-seq and annotations are distributed by the GDC and UCSC Xena; clinica
 \setcounter{figure}{0}\setcounter{table}{0}
 \input{supplement/pancancer_hsp_appendix.tex}
 \input{supplement/pancancer_hsp_exploratory.tex}
+
+\iftoggle{showcover}{%
+\clearpage
+\section*{Cover letter (internal; remove before submission)}
+\noindent \tbd{Date}\par\medskip
+\noindent Dear \tbd{Editor name},\par\medskip
+\noindent We submit the manuscript ``\tbd{final title}'' for consideration as a \tbd{article type} in \tbd{journal}.\par\medskip
+\noindent \textbf{Question.} Tumor stress is often summarized as one axis of higher chaperone expression. Using patient-matched tumor--adjacent pairs, we asked whether three transcriptional readouts (a family-balanced heat-shock protein score, a canonical HSF1-response score, and an ER/UPR score) move together, and how much the answer depends on the choice of normal reference.\par\medskip
+\noindent \textbf{Findings.} In 668 pairs from 15 TCGA cohorts, ER/UPR scores were higher in tumors in 14 cohorts, HSF1-response scores were lower in 12 and higher in one, and HSP scores were higher in three and lower in seven; 973 of 1,488 gene--cohort tests passed false-discovery-rate correction. External GTEx comparisons, including glioblastoma against two cortical references, changed the estimated magnitude of effects, so the reference is part of the question. Across 614 pairs in 12 cohorts, mean cross-family correlation was modestly lower in tumors (Fisher-$z$ difference $-0.061$; 95\% CI, $-0.108$ to $-0.013$), and the interval included zero after omitting colon adenocarcinoma. Survival and microenvironment analyses were exploratory and modest.\par\medskip
+\noindent \textbf{Relation to prior work.} Earlier pan-cancer analyses of heat-shock proteins and HSF1 and a TCGA--GTEx chaperone network study (for example, Zhang et al., 2020; Shemesh et al., 2021) did not, to our knowledge, combine matched pairs, three separate scores, and an explicit reference-sensitivity analysis \tbd{verify}. We believe the results will interest readers of \tbd{journal} who work on \tbd{scope fit}.\par\medskip
+\noindent \textbf{Limitations stated in the paper.} The data are bulk RNA-seq; scores are relative ranks and do not measure HSF1 activity, epichaperome assembly, or transport; cell composition is not resolved; no experimental validation is included.\par\medskip
+\noindent \textbf{Declarations.} The work is not published elsewhere or under consideration elsewhere \tbd{confirm; state preprint, if any}, and all authors approved the submission. M.A.S. is a co-author of this manuscript and of several cited works on membrane-associated and extracellular chaperones. All data are public; code is available at \url{https://github.com/Dan609/PanCancer-HSP} \tbd{and Zenodo DOI}. \tbd{AI-assistance disclosure per journal policy.} \tbd{Funding and competing interests as in the manuscript.}\par\medskip
+\noindent \textbf{Suggested reviewers.} \tbd{Name, affiliation, e-mail} (\tbd{three to four}). \textbf{Excluded reviewers:} \tbd{names, if any}.\par\medskip
+\noindent Sincerely,\par
+\noindent \tbd{Corresponding author name, affiliation, e-mail}
+}{}
+
 \end{document}

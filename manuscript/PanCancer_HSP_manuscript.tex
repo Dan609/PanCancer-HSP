@@ -44,7 +44,7 @@
   \begin{tabular}{c}
     \parbox{0.94\textwidth}{\centering\small
       D.\,E.~Bobkov,\textsuperscript{1,2,*} \quad
-      M.\,A.~Shevtsov\textsuperscript{2,3,*}\\[6pt]
+      M.\,A.~Shevtsov\textsuperscript{2,3}\\[6pt]
       \textsuperscript{1}\,Department of Immunobiology and Biomedicine, Scientific Center of Genetics and Life Sciences, Federal Territory Sirius, Sirius University of Science and Technology, Sochi 354340, Russia\\[3pt]
       \textsuperscript{2}\,Vertebrates Cell Culture Collection, Institute of Cytology of the Russian Academy of Sciences (RAS), Saint Petersburg 194064, Russia\\[3pt]
       \textsuperscript{3}\,Department of Radiation Oncology, Klinikum rechts der Isar, Technical University of Munich, Ismaninger Str. 22, Munich 81675, Germany\\[3pt]
@@ -165,6 +165,16 @@ KIRP & Kidney renal papillary cell carcinoma & LGG & Brain lower grade glioma \\
 \section{Introduction}
 Molecular chaperones maintain protein folding and quality control across cellular compartments. Malignant cells face chronic proteotoxic demand from aneuploidy, mutant and overexpressed oncoproteins, and higher translation and metabolism \citep{Cyran2022}, and many oncogenic proteins depend on HSP90 for stability \citep{Jaeger2018}. This might suggest uniformly higher chaperone and stress-response transcription in tumors. The experimental literature argues otherwise: heat shock factor 1 (HSF1) has been implicated in carcinogenesis through a cancer-associated binding and transcriptional program distinct from the canonical heat-shock response \citep{Dai2007,Mendillo2012}; aneuploid human cells show impaired HSF1 activity \citep{Donnelly2014}; and the endoplasmic reticulum unfolded protein response (ER/UPR) is a separate, partly overlapping system with multiple signaling branches and context-dependent outputs \citep{Hetz2020}. Higher transcript abundance for selected chaperones is therefore neither a universal stress readout nor direct evidence that a particular regulator is active. A panel that separates chaperone families, a canonical HSF1 response, and a broader ER/UPR program can test whether these measures move in the same direction across cancers.
 
+Malignant cells face a chronic demand on protein quality control from aneuploidy-induced imbalance of
+multiprotein complexes, mutant and overexpressed oncoproteins, higher translation, and altered metabolism
+\citep{Cyran2022,Kuzu2025}. Many oncogenic proteins depend on HSP90 for stability, so chaperones act as
+enablers of the malignant state rather than as drivers \citep{Jaeger2018}. This might suggest uniformly higher
+chaperone and stress-response transcription in tumors. However, aneuploid human cells show impaired
+HSP90-dependent folding and a delayed, diminished heat-shock response through compromised HSF1 activity
+\citep{Donnelly2014}, and the chaperone system is itself organized into ubiquitously expressed core
+chaperones and tissue-variable chaperones \citep{Shemesh2021}. Tumor-level transcription of canonical
+HSF1 targets therefore cannot be predicted from proteotoxic demand alone.
+
 Pan-cancer studies have described expression and prognostic associations of HSP families \citep{Yan2021,Liu2021} and of HSF1 \citep{Chen2021}, and a disrupted coexpression network of HSPs between TCGA tumors and GTEx normal tissues \citep{Zhang2020}; basal chaperone organization across healthy tissues has been mapped in GTEx \citep{Shemesh2021}. To our knowledge, these studies did not combine patient-matched tumor--adjacent pairs with separate HSP, HSF1-response, and ER/UPR measures and an explicit test of how conclusions depend on the normal reference \tbd{verify against full texts}.
 
 Beyond pathway heterogeneity, the choice of non-tumor reference is a second major source of uncertainty. Patient-matched adjacent tissue controls for many between-person differences but often occupies a state intermediate between healthy and tumor tissue \citep{Aran2017}. External tissue expands anatomic coverage, but collection, anatomy, and donor characteristics differ, and postmortem RNA degradation is an additional concern in autopsy-derived controls \citep{Sorokin2023}. Common computational processing reduces some technical variation without eliminating these differences \citep{Vivian2017,XenaToil}. Glioblastoma (GBM) illustrates the problem: available postmortem cortical regions are useful external benchmarks but are not patient- or location-matched healthy controls.
@@ -179,6 +189,13 @@ The reference is a second source of uncertainty. Patient-matched adjacent tissue
 
 The epichaperome literature adds a different question: does the organization of the chaperone system change even when its average expression does not rise? Rodina and colleagues described stable, integrated chaperome networks in cancer cell lines and tumor specimens \citep{Rodina2016}. The Epichaperome Matrix Theory \citep{Shevtsov2026} extends this idea to a hypothetical spatially polarized transport
 scaffold; it is a theoretical proposal, and direct experimental validation of the proposed transport system is lacking. Bulk RNA-seq cannot test that physical model, but it can address an explicitly weaker prediction: tumors may differ from matched adjacent tissue in how chaperone families covary across patients, even if mean transcript ranks do not increase. Bulk RNA-seq cannot test that physical model, but it can address an explicitly weaker prediction: tumors may differ from matched adjacent tissue in how chaperone families covary across patients, even if mean transcript ranks do not increase.
+
+Pan-cancer studies have described expression and prognostic associations of HSP families
+\citep{Yan2021,Liu2021} and of HSF1 \citep{Chen2021}, and a disrupted coexpression network of HSPs between
+TCGA tumors and GTEx normal tissues \citep{Zhang2020}. Basal chaperone organization across healthy
+tissues has been mapped in GTEx \citep{Shemesh2021}. To our knowledge, these studies did not combine
+patient-matched tumor--adjacent pairs with separate HSP, HSF1-response, and ER/UPR measures and with an
+explicit test of how conclusions depend on the choice of normal reference. That is the question we address.
 
 To distinguish expression changes from changes in coordination, we proceeded in stages. First, we asked which proteostasis scores and individual transcripts changed within patients. Next, we tested how much of the apparent tumor contrast depended on the choice of reference or on estimated purity. We then asked whether signed correlations among family scores differed between tumor and adjacent tissue on the same set of pairs. A separate exploratory supplement asks whether strong positive gene-level associations form more or less modular graphs and, independently, how multivariate rank profiles differ within patients (Appendix~\ref{app:hsp1314}). Neither question tests physical interactions. Finally, we asked whether the broad score carried prognostic information or showed associations with microenvironment markers, treating both as secondary questions.
 
@@ -226,7 +243,7 @@ To describe how topology depends on the edge cutoff $u$, we calculated the fract
 \subsection{Overall survival and restricted mean survival}
 Primary Toil tumors (one per patient per cancer, using Cortex for GBM and Transverse for COAD) were linked to TCGA-CDR by cancer and patient barcode; GTEx samples were not used \citep{Liu2018}. We excluded conflicting clinical records and invalid OS status/time. Follow-up was administratively censored at ten years. The predictor was continuous HSP score, standardized by the cohort SD among patients with valid OS. Cox models required at least 20 events. Adjusted complete-case models required age and included sex and AJCC stage where sufficiently complete ($\geq70\%$) and variable, with approximately ten events per fitted parameter. AJCC stage was unavailable for GBM and LGG; the adjustment sets were not identical across cancers. Predictor-specific scaled Schoenfeld residuals tested PH with separate BH by model \citep{Grambsch1994}. Kaplan--Meier plots compare high (strictly above cohort median) and low (including ties) as a descriptive display.
 
-We pooled log HRs using REML with Knapp--Hartung inference and reported heterogeneity, leave-one-cancer-out results, and a small-study asymmetry check for $k\geq10$ \citep{Viechtbauer2010}. The prioritized-gene subanalysis fitted univariable models for expressed and variable genes, with BH across all tested gene--cancer pairs and separately across gene-level meta-analyses. Five-year RMST contrasts compared high minus low scores with \texttt{survRM2}, requiring at least 15 per group and five at risk in each group at five years. Adjusted RMST also required adequate complete-case support and an estimable covariate model. We pooled differences on the common five-year scale, separately by adjustment status. As a sensitivity analysis, Cox models split follow-up at two years and required at least ten events in the relevant period \citep{Royston2013}. Separate period tests are not a formal test of a time interaction.
+We pooled log HRs using REML with Knapp--Hartung inference and reported heterogeneity, leave-one-cancer-out results, and a small-study asymmetry check for $k\geq10$ \citep{Viechtbauer2010}. The prioritized-gene subanalysis fitted univariable models for expressed and variable genes, with BH across all tested gene--cancer pairs and separately across gene-level meta-analyses. Five-year RMST contrasts compared high minus low scores with \texttt{survRM2}, requiring at least 15 per group and five at risk in each group at five years \citep{Royston2013}. Adjusted RMST also required adequate complete-case support and an estimable covariate model. We pooled differences on the common five-year scale, separately by adjustment status. As a sensitivity analysis, Cox models split follow-up at two years and required at least ten events in the relevant period. Separate period tests are not a formal test of a time interaction.
 
 \subsection{Microenvironment, Rho, and PP2A pilot}
 In primary tumors from THCA, LIHC, and LUAD, we calculated ssGSEA scores with GSVA, without final global normalization, using explicitly exploratory working gene sets for immune, stromal and endothelial markers and for Rho and PP2A modules \citep{Barbie2009,Hanzelmann2013}. We required unambiguous symbols and at least three mapped, expressed genes per set, excluded HSP/HSF panel genes from the marker sets, and also calculated separate within-sample rank scores for expressed HSP families. We report Spearman correlations in all samples, in the CPE-complete subset without adjustment, and in the same subset after residualizing both score ranks on the CPE rank. We required $n\geq30$ and applied BH across correlations within each analysis model. Exploratory pooling used Fisher-transformed correlations, REML and Knapp--Hartung intervals, with variance approximated as $1/(n-3-d)$ for $d$ covariates and separate BH for pooled tests. Marker scores are not deconvolution estimates or enzyme-activity measurements.
@@ -346,16 +363,65 @@ In the TME pilot, 231/405 unadjusted correlations passed BH, as did 231/405 in t
 
 \section{Discussion}
 \subsection{Divergent scores are more informative than a single stress axis}
-The clearest result is not a universal rise in chaperone transcription. Relative ER/UPR rank was usually higher in matched tumors, while the canonical HSF1 response was usually lower and the family-balanced HSP score changed in both directions. The panel-level gene results are consistent with selective remodeling: many gene--cohort effects were detected, but few genes showed broad, large changes in the same direction. The equal-family design limits weighting by gene count, but the HSF1, HSP, and ER/UPR gene sets are not orthogonal, and their contrasts depend on the rank background. A lower rank can reflect other transcripts moving up, not necessarily an absolute decline in every member gene.
+Across the 15 principal cohorts with matched tumor--adjacent pairs, the ER/UPR score was higher in tumors in 14,
+the canonical HSF1-response score was lower in 12 (and higher in one), and the family-balanced HSP score was
+higher in 3 and lower in 7. A single stress axis would predict concordant movement of the three scores; the data
+instead show pathway-specific remodeling, with ER/UPR as the most consistent tumor-associated shift.
+Gene-level analyses within the panel agree: 973 of 1{,}488 gene--cohort tests passed FDR, yet few individual
+chaperones moved in the same direction in most cohorts, with \textit{HSPB6}, \textit{HSPB7}, and
+\textit{DNAJB4} as recurrent exceptions with lower expression in tumors. These results argue against two simple
+readings: a uniform tumor-wide chaperone surge, and a response driven by canonical heat-shock transcription alone. 
+The lower canonical HSF1-response score in most tumors is compatible with the observation that aneuploid
+cells have reduced HSF1 activity and impaired HSP90-dependent folding \citep{Donnelly2014}, and with an
+HSF1 cancer program distinct from heat shock \citep{Mendillo2012}. Our data do not test this explanation: aneuploidy
+was not measured, and bulk scores cannot separate malignant-cell regulation from composition.
 
-The direction of a canonical HSF1-response score does not contradict evidence that HSF1 promotes cancer in specific contexts. HSF1 occupancy and cancer-associated transactivation can differ from canonical heat-shock output \citep{Mendillo2012}. Similarly, Hallmark UPR enrichment does not distinguish IRE1--XBP1, PERK--eIF2$\alpha$, or ATF6 signaling \citep{Hetz2020}. The recurrent decreases in \textit{HSPB6}, \textit{HSPB7}, and \textit{DNAJB4} nominate reproducible tissue-level transcript contrasts, not tumor suppressors or therapeutic dependencies. In particular, the loss of resident differentiated cells is a plausible alternative to repression within malignancy and cannot be resolved with these data.
+Two properties of the scores shape their interpretation. Equal weighting of families prevents large families such
+as DNAJ from dominating the HSP score, but the HSF1, HSP, and ER/UPR gene sets partially overlap, and rank-based
+scores are relative to the transcriptional background. A lower HSF1-response rank can therefore reflect
+upregulation of competing programs and does not imply repression of every HSF1 target. It is also compatible with
+reports that HSF1 activity in cancer diverges from the classical heat-shock response \citep{Mendillo2012} and
+that aneuploid cells have impaired HSF1 activity \citep{Donnelly2014}; we did not measure aneuploidy or HSF1
+occupancy, so these remain hypotheses.
+Healthy tissues differ in the composition of their chaperone systems, with ubiquitous core chaperones and
+variable chaperones that fit tissue-specific demands and include a functional muscle-specific signature
+\citep{Shemesh2021}. Lower tumor expression of genes such as \textit{HSPB6} and \textit{HSPB7} may therefore
+partly reflect loss of tissue-specific programs or of the cell types that express them, in addition to
+repression within malignant cells; the classification of our panel genes into core and variable chaperones was
+not performed here.
+
+
+The Hallmark UPR score captures broad endoplasmic reticulum stress and does not resolve the IRE1--XBP1,
+PERK--eIF2$\alpha$, and ATF6 branches. Branch-specific readouts, such as \textit{XBP1} splicing or
+target-gene sets for each arm, are the logical next step to locate the ER/UPR shift. Likewise, the recurrent lower
+expression of \textit{HSPB6}, \textit{HSPB7}, and \textit{DNAJB4} identifies candidates for functional study at the
+tissue level. Because bulk RNA integrates signals from heterogeneous cell populations, loss of resident
+differentiated cells is a plausible alternative to tumor-intrinsic repression, which can be tested by cell-type
+deconvolution or single-cell data and by relating the genes to tissue-variable chaperone programs
+\citep{Shemesh2021}.
 
 \subsection{A transcript graph tests coordination, not the physics of transport}
-The key result is the coexistence of weakened HSPB-centered coordination and stronger HSPA--HSPC and HSPA--HSPD/HSPE associations. This runs counter to the simple directional expectation of a globally stronger transcript network in this dataset; it does not reject epichaperome formation in specific tumors. Stable chaperone assemblies and phosphorylation-dependent assembly have been demonstrated in experimental systems \citep{Rodina2016,Roychowdhury2024}. Their abundance and interactions can change without the bulk transcripts changing in the same way. In brain-tumor systems, Shevtsov and colleagues, and Likhomanova and colleagues, localized Hsp70 at the membrane and linked it to motility and invasion \citep{Shevtsov2024,Likhomanova2025}. Those assays address a compartment and mechanism that neither a GBM--cortex contrast nor a family-average RNA correlation can resolve.
+At the network level, weaker HSPB-centered coordination alongside stronger HSPA--HSPC and HSPA--HSPD/HSPE
+associations argues against a globally hyper-connected chaperone network and localizes the change to specific
+family pairs. The graph uses the correlation-based edge weight \(r_{c,a,f,g}\) between gene \(g\) and family
+\(f\) in cohort \(c\) and arm \(a\) \tbd{confirm index definitions against Methods}, so these pairs are concrete
+candidates for follow-up.
 
-Shevtsov's theory uses Poisson--Boltzmann and Nernst--Planck terms to describe a hypothetical electrostatic potential and molecular flux \citep{Shevtsov2026}; we did not fit those equations, and the dimensionless $r_{c,a,fg}$ cannot substitute for a physical interaction weight, diffusivity, or conductance.
+Transcriptional decoupling does not address epichaperomes, which are defined by physical assembly of chaperones
+and can change without matching changes in bulk mRNA \tbd{cite primary experimental work on epichaperomes}. In
+glioblastoma (GBM), which we additionally contrasted with cortex, membrane-associated Hsp70 has been linked to
+motility and invasion \citep{Shevtsov2024,Likhomanova2025,Fedorov2026}; such compartmental behavior lies
+beyond the resolution of bulk RNA correlations. The extracellular epichaperome scaffold framework
+\citep{Shevtsov2026b} describes chaperone organization with Poisson--Boltzmann and Nernst--Planck formulations
+\tbd{verify wording against the paper}. Our dimensionless \(r_{c,a,f,g}\) is a measure of transcriptional
+co-variation and should not be read as an interaction weight, diffusivity, or conductance.
 
-A test at the next level would ask whether the RNA pattern predicts a changed native-complex interaction profile in matched tissue beyond what is predicted by cell composition and total protein abundance. That requires independent spatial or cell-type-resolved RNA sampling, matched native-complex/proteomic measurements, and an orthogonal test of localization. A transport claim would additionally require direct, spatially resolved measurements of mobility or flux with perturbations that distinguish diffusion, drift, and nonspecific changes in viability or cell structure. The present data establish none of these steps.
+Within these limits the graph serves as a prioritization tool. The family pairs with the largest tumor--adjacent
+differences can be tested for changes in native-complex composition by native proteomics, for localization by
+orthogonal imaging assays, and for cellular source by spatially resolved or single-cell transcriptomics.
+Establishing active transport would additionally require direct mobility measurements, such as FRAP or
+single-molecule tracking, combined with perturbations that distinguish passive diffusion and electrophoretic drift
+from nonspecific effects on viability or cytoarchitecture.
 
 \subsection{Reference choice changes the estimand}
 Choosing between matched adjacent tissue and external controls changes the biological question and therefore the
@@ -369,6 +435,9 @@ arithmetic only: it does not correct for surgical ischemia, field effects, or sh
 proportions, and the sex standardization used in the pilot addresses a single axis of cross-source heterogeneity.
 Adjacent tissue often occupies a state intermediate between healthy and tumor tissue \citep{Aran2017}, whereas
 autopsy-derived controls carry postmortem RNA degradation and different collection protocols \citep{Sorokin2023}.
+Donor selection also matters: analysis of the basal chaperone system in GTEx restricted donors to sudden
+traumatic death to limit the influence of treatment, inflammation, and stress on chaperone expression
+\citep{Shemesh2021}, whereas our Toil comparisons did not restrict by mode of death.
 
 The GBM results are therefore best read as a comparison with cortical references. Both cortical regions gave the same
 score directions, but the magnitude of the broad HSP shift differed, which may reflect gray-to-white matter ratio,
@@ -376,6 +445,13 @@ anatomical location, glioma lineage composition, postmortem interval, and unreco
 adjacent controls cannot establish a paired GBM baseline, and agreement between overlapping GTEx cortical regions
 is not independent replication. Tumor-only cohorts such as REMBRANDT, CGGA, or GLASS can address intra-glioma
 heterogeneity but cannot validate a tumor-versus-normal contrast.
+
+Membrane-associated Hsp70 has been linked to migration and invasion of brain tumor cells and to proteins of
+cell motility \citep{Shevtsov2024,Likhomanova2025}, and its molecular environment in glioblastoma was
+examined in a recent study from our group \citep{Fedorov2026}. These are protein-level observations of
+localization and interactions, which the RNA contrasts reported here cannot address; they are one reason why
+transcript abundance of \textit{HSPA} genes is not a measure of membrane-associated or extracellular
+chaperone organization.
 
 \subsection{Tumor purity and secondary associations do not identify mechanisms}
 In 11 of the 12 cohorts with enough high-purity pairs (consensus purity estimate, CPE, $\ge0.8$), the direction of
@@ -434,95 +510,107 @@ details given in the Methods. The gene panel, analysis scripts, configuration, a
 inputs regenerates the reported tables and figures \tbd{confirm after a clean test run}. Software versions are
 recorded in \tbd{\texttt{renv.lock} or session-info file}. The code is released under the MIT license.
 
+\section*{Funding}
+This work was supported by \tbd{funder name} (grant \tbd{grant number}, to \tbd{recipient initials}) and by
+\tbd{second funder, if any} (\tbd{grant number}). \tbd{Institution or program} provided \tbd{computing resources or
+other in-kind support, if any}. The funders had no role in study design, data collection and analysis, decision to
+publish, or preparation of the manuscript. \tbd{If the work received no specific funding, replace this paragraph
+with: ``This research received no specific grant from any funding agency in the public, commercial, or
+not-for-profit sectors.''}
+
 \section*{Declarations}
-\textbf{Ethics:} Secondary analysis of consortium data; institutional determination and permitted statements to be confirmed before submission. \textbf{Related work:} D. Bobkov coauthored the cited membrane Hsp70 and glioblastoma studies \citep{Shevtsov2024,Likhomanova2025}. M. Shevtsov authored the theory that motivated the secondary transcript-network analysis \citep{Shevtsov2026}. \textbf{Competing interests, author contributions, funding, and acknowledgments:} To be confirmed by the authors.
+\textbf{Ethics:} Secondary analysis of consortium data; institutional determination and permitted statements to be confirmed before submission. \textbf{Related work:} D. Bobkov coauthored the cited membrane Hsp70 and glioblastoma studies \citep{Shevtsov2024,Likhomanova2025}. M. Shevtsov authored the theory that motivated the secondary transcript-network analysis \citep{Shevtsov2026}. 
+\textbf{Competing interests:} M.A.S. is a co-author of this manuscript and of several cited works on
+membrane-associated and extracellular chaperones and on the epichaperome concept
+\citep{Shevtsov2024,Likhomanova2025,Fedorov2026,Shevtsov2026,Shevtsov2026b}. The present analysis uses only
+public TCGA and GTEx data, and these works are cited for context and not as evidence for the results reported
+here. 
+\textbf{Author contributions, funding, and acknowledgments:} To be confirmed by the authors.\tbd{confirm statement; list any other competing interests}.
 
 \clearpage
 
 \begin{thebibliography}{99}
 
-\bibitem{Dai2007} Dai C, Whitesell L, Rogers AB, Lindquist S. Heat shock factor 1 is a powerful multifaceted modifier of carcinogenesis. \textit{Cell}. 2007;130:1005--1018. \href{https://doi.org/10.1016/j.cell.2007.07.020}{DOI}.
-
-\bibitem{Mendillo2012} Mendillo ML, Santagata S, Koeva M, et al. HSF1 drives a transcriptional program distinct from heat shock to support highly malignant human cancers. \textit{Cell}. 2012;150:549--562. \href{https://doi.org/10.1016/j.cell.2012.06.031}{DOI}.
-
-\bibitem{Hetz2020} Hetz C, Zhang K, Kaufman RJ. Mechanisms, regulation and functions of the unfolded protein response. \textit{Nat Rev Mol Cell Biol}. 2020;21:421--438. \href{https://doi.org/10.1038/s41580-020-0250-z}{DOI}.
+\bibitem{Aran2015} Aran D, Sirota M, Butte AJ. Systematic pan-cancer analysis of tumour purity. \textit{Nat Commun}. 2015;6:8971. \href{https://doi.org/10.1038/ncomms9971}{DOI}.
 
 \bibitem{Aran2017} Aran D, Camarda R, Odegaard J, et al. Comprehensive analysis of normal adjacent to tumor transcriptomes. \textit{Nat Commun}. 2017;8:1077. \href{https://doi.org/10.1038/s41467-017-01027-z}{DOI}.
 
-\bibitem{Vivian2017} Vivian J, Rao AA, Nothaft FA, et al. Toil enables reproducible, open source, big biomedical data analyses. \textit{Nat Biotechnol}. 2017;35:314--316. \href{https://doi.org/10.1038/nbt.3772}{DOI}.
-
-\bibitem{Sorokin2023} Sorokin M, Buzdin AA, Guryanova A, et al. Large-scale assessment of pros and cons of autopsy-derived or tumor-matched tissues as the norms for gene expression analysis in cancers. \textit{Comput Struct Biotechnol J}. 2023;21:3964--3986. \href{https://doi.org/10.1016/j.csbj.2023.07.040}{DOI}.
-
-\bibitem{Rodina2016} Rodina A, Wang T, Yan P, et al. The epichaperome is an integrated chaperome network that facilitates tumour survival. \textit{Nature}. 2016;538:397--401. \href{https://doi.org/10.1038/nature19807}{DOI}.
-
-\bibitem{Shevtsov2026} Shevtsov M. The Epichaperome Matrix Theory: A systems-level model of active molecular organization. \textit{Cell Stress Chaperones}. 2026 Dec;31(6):100210. Epub 2026 Sep 1. \href{https://doi.org/10.1016/j.cstres.2026.100210}{DOI}.
-
-\bibitem{HGNC} HGNC. Complete set of approved human gene symbols and gene groups. \href{https://www.genenames.org/download/}{Resource}.
-
-\bibitem{GENCODE} GENCODE Consortium. Human release 36. \href{https://www.gencodegenes.org/human/release_36.html}{Release records}.
-
-\bibitem{Reactome} Reactome. HSF1-mediated gene expression (R-HSA-5082356). Accessed 12 December 2026. \href{https://reactome.org/content/detail/R-HSA-5082356}{Reaction record}.
-
-\bibitem{Liberzon2015} Liberzon A, Birger C, Thorvaldsdottir H, et al. The Molecular Signatures Database Hallmark gene set collection. \textit{Cell Syst}. 2015;1:417--425. \href{https://doi.org/10.1016/j.cels.2015.12.004}{DOI}.
-
-\bibitem{GDC} NCI Genomic Data Commons. mRNA analysis pipeline. \href{https://docs.gdc.cancer.gov/Data/Bioinformatics_Pipelines/Expression_mRNA_Pipeline/}{Pipeline documentation}.
-
-\bibitem{Robinson2010} Robinson MD, Oshlack A. A scaling normalization method for differential expression analysis of RNA-seq data. \textit{Genome Biol}. 2010;11:R25. \href{https://doi.org/10.1186/gb-2010-11-3-r25}{DOI}.
-
-\bibitem{Law2014} Law CW, Chen Y, Shi W, Smyth GK. Voom: precision weights unlock linear model analysis tools for RNA-seq read counts. \textit{Genome Biol}. 2014;15:R29. \href{https://doi.org/10.1186/gb-2014-15-2-r29}{DOI}.
-
-\bibitem{Ritchie2015} Ritchie ME, Phipson B, Wu D, et al. Limma powers differential expression analyses for RNA-sequencing and microarray studies. \textit{Nucleic Acids Res}. 2015;43:e47. \href{https://doi.org/10.1093/nar/gkv007}{DOI}.
+\bibitem{Barbie2009} Barbie DA, Tamayo P, Boehm JS, et al. Systematic RNA interference reveals that oncogenic KRAS-driven cancers require TBK1. \textit{Nature}. 2009;462:108--112. \href{https://doi.org/10.1038/nature08460}{DOI}.
 
 \bibitem{BH1995} Benjamini Y, Hochberg Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. \textit{J R Stat Soc B}. 1995;57:289--300. \href{https://doi.org/10.1111/j.2517-6161.1995.tb02031.x}{DOI}.
 
-\bibitem{XenaToil} UCSC Xena. TCGA, TARGET and GTEx gene expression (Toil RSEM TPM), 2016-09-03 snapshot. \href{https://toil.xenahubs.net/download/TcgaTargetGtex_rsem_gene_tpm.json}{Dataset metadata}.
-\bibitem{Aran2015} Aran D, Sirota M, Butte AJ. Systematic pan-cancer analysis of tumour purity. \textit{Nat Commun}. 2015;6:8971. \href{https://doi.org/10.1038/ncomms9971}{DOI}.
-
-\bibitem{Liu2018} Liu J, Lichtenberg T, Hoadley KA, et al. An integrated TCGA pan-cancer clinical data resource to drive high-quality survival outcome analytics. \textit{Cell}. 2018;173:400--416.e11. \href{https://doi.org/10.1016/j.cell.2018.02.052}{DOI}.
-
-\bibitem{Grambsch1994} Grambsch PM, Therneau TM. Proportional hazards tests and diagnostics based on weighted residuals. \textit{Biometrika}. 1994;81:515--526. \href{https://doi.org/10.1093/biomet/81.3.515}{DOI}.
-
-\bibitem{Viechtbauer2010} Viechtbauer W. Conducting meta-analyses in R with the metafor package. \textit{J Stat Softw}. 2010;36:1--48. \href{https://doi.org/10.18637/jss.v036.i03}{DOI}.
-
-\bibitem{Royston2013} Royston P, Parmar MKB. Restricted mean survival time: an alternative to the hazard ratio for the design and analysis of randomized trials with a time-to-event outcome. \textit{BMC Med Res Methodol}. 2013;13:152. \href{https://doi.org/10.1186/1471-2288-13-152}{DOI}.
-
-\bibitem{Barbie2009} Barbie DA, Tamayo P, Boehm JS, et al. Systematic RNA interference reveals that oncogenic KRAS-driven cancers require TBK1. \textit{Nature}. 2009;462:108--112. \href{https://doi.org/10.1038/nature08460}{DOI}.
-
-\bibitem{Hanzelmann2013} H\"anzelmann S, Castelo R, Guinney J. GSVA: gene set variation analysis for microarray and RNA-seq data. \textit{BMC Bioinformatics}. 2013;14:7. \href{https://doi.org/10.1186/1471-2105-14-7}{DOI}.
-
-\bibitem{Roychowdhury2024} Roychowdhury T, McNutt SW, Pasala C, et al. Phosphorylation-driven epichaperome assembly is a regulator of cellular adaptability and proliferation. \textit{Nat Commun}. 2024;15:8912. \href{https://doi.org/10.1038/s41467-024-53178-5}{DOI}.
-
-\bibitem{Shevtsov2024} Shevtsov M, Bobkov D, Yudintceva N, et al. Membrane-bound heat shock protein mHsp70 is required for migration and invasion of brain tumors. \textit{Cancer Res Commun}. 2024;4:2025--2044. \href{https://doi.org/10.1158/2767-9764.CRC-24-0094}{DOI}.
-
-\bibitem{Likhomanova2025} Likhomanova R, Oganesyan E, Yudintceva N, et al. Glioblastoma cell motility and invasion is regulated by membrane-associated heat shock protein Hsp70. \textit{J Neurooncol}. 2025;175:255--265. \href{https://doi.org/10.1007/s11060-025-05127-5}{DOI}.
+\bibitem{Chen2021} Chen F, Fan Y, et al. Pan-cancer analysis of the prognostic and immunological role of HSF1: a potential target for survival and immunotherapy. \textit{Oxid Med Cell Longev}. 2021;2021:5551036. \href{https://doi.org/10.1155/2021/5551036}{DOI}.
 
 \bibitem{Cyran2022} Cyran AM, Zhitkovich A. Heat shock proteins and HSF1 in cancer. \textit{Front Oncol}. 2022;12:860320. \href{https://doi.org/10.3389/fonc.2022.860320}{DOI}.
 
-\bibitem{Jaeger2018} Jaeger AM, Whitesell L. HSP90: enabler of cancer adaptation. \textit{Annu Rev Cancer Biol}. 2019;3. \href{https://doi.org/10.1146/annurev-cancerbio-030518-055533}{DOI}.
+\bibitem{Dai2007} Dai C, Whitesell L, Rogers AB, Lindquist S. Heat shock factor 1 is a powerful multifaceted modifier of carcinogenesis. \textit{Cell}. 2007;130:1005--1018. \href{https://doi.org/10.1016/j.cell.2007.07.020}{DOI}.
 
 \bibitem{Donnelly2014} Donnelly N, Passerini V, D\"urrbaum M, Stingele S, Storchov\'a Z. HSF1 deficiency and impaired HSP90-dependent protein folding are hallmarks of aneuploid human cells. \textit{EMBO J}. 2014. \href{https://doi.org/10.15252/embj.201488648}{DOI}.
 
-\bibitem{Yan2021} Yan L, Shen S, et al. Comprehensive pan-cancer analysis of heat shock protein 110, 90, 70, and 60 families. \textit{Front Mol Biosci}. 2021;8:726244. \href{https://doi.org/10.3389/fmolb.2021.726244}{DOI}.
+\bibitem{Fedorov2026} Fedorov VS, Kaneva VD, Kondratenko AA, Oganesian EA, Likhomanova RB, Kolesnichenko YuV, Nechaeva AS, Ziganshin RH, Yudintceva NM, Shevtsov MA. Molecular environment of the membrane-associated Hsp70 protein in glioblastoma progression (in Russian). \textit{Translational Medicine}. 2026;13(5):493--506. \href{https://doi.org/10.18705/2311-4495-2026-13-5-493-506}{DOI}.
+
+\bibitem{GENCODE} GENCODE Consortium. Human release 36. \href{https://www.gencodegenes.org/human/release_36.html}{Release records}.
+
+\bibitem{Grambsch1994} Grambsch PM, Therneau TM. Proportional hazards tests and diagnostics based on weighted residuals. \textit{Biometrika}. 1994;81:515--526. \href{https://doi.org/10.1093/biomet/81.3.515}{DOI}.
+
+\bibitem{Hanzelmann2013} H\"anzelmann S, Castelo R, Guinney J. GSVA: gene set variation analysis for microarray and RNA-seq data. \textit{BMC Bioinformatics}. 2013;14:7. \href{https://doi.org/10.1186/1471-2105-14-7}{DOI}.
+
+\bibitem{Hetz2020} Hetz C, Zhang K, Kaufman RJ. Mechanisms, regulation and functions of the unfolded protein response. \textit{Nat Rev Mol Cell Biol}. 2020;21:421--438. \href{https://doi.org/10.1038/s41580-020-0250-z}{DOI}.
+
+\bibitem{HGNC} HGNC. Complete set of approved human gene symbols and gene groups. \href{https://www.genenames.org/download/}{Resource}.
+
+\bibitem{Jaeger2018} Jaeger AM, Whitesell L. HSP90: enabler of cancer adaptation. \textit{Annu Rev Cancer Biol}. 2019;3. \href{https://doi.org/10.1146/annurev-cancerbio-030518-055533}{DOI}.
+
+\bibitem{Kuzu2025} Kuzu OF, Granerud LJT, Saatcioglu F. Navigating the landscape of protein folding and proteostasis: from molecular chaperones to therapeutic innovations. \textit{Signal Transduct Target Ther}. 2025;10:358. \href{https://doi.org/10.1038/s41392-025-02439-w}{DOI}.
+
+\bibitem{Law2014} Law CW, Chen Y, Shi W, Smyth GK. Voom: precision weights unlock linear model analysis tools for RNA-seq read counts. \textit{Genome Biol}. 2014;15:R29. \href{https://doi.org/10.1186/gb-2014-15-2-r29}{DOI}.
+
+\bibitem{Liberzon2015} Liberzon A, Birger C, Thorvaldsdottir H, et al. The Molecular Signatures Database Hallmark gene set collection. \textit{Cell Syst}. 2015;1:417--425. \href{https://doi.org/10.1016/j.cels.2015.12.004}{DOI}.
+
+\bibitem{Likhomanova2025} Likhomanova R, Oganesyan E, Yudintceva N, et al. Glioblastoma cell motility and invasion is regulated by membrane-associated heat shock protein Hsp70. \textit{J Neurooncol}. 2025;175:255--265. \href{https://doi.org/10.1007/s11060-025-05127-5}{DOI}.
+
+\bibitem{Liu2018} Liu J, Lichtenberg T, Hoadley KA, et al. An integrated TCGA pan-cancer clinical data resource to drive high-quality survival outcome analytics. \textit{Cell}. 2018;173:400--416.e11. \href{https://doi.org/10.1016/j.cell.2018.02.052}{DOI}.
 
 \bibitem{Liu2021} Liu X, Li K, et al. Variations of human heat shock proteins in multiple cancers. \textit{Clin Transl Med}. 2021. \href{https://doi.org/10.1002/ctm2.320}{DOI}.
 
-\bibitem{Chen2021} Chen F, Fan Y, et al. Pan-cancer analysis of the prognostic and immunological role of HSF1: a potential target for survival and immunotherapy. \textit{Oxid Med Cell Longev}. 2021;2021:5551036. \href{https://doi.org/10.1155/2021/5551036}{DOI}.
+\bibitem{Mendillo2012} Mendillo ML, Santagata S, Koeva M, et al. HSF1 drives a transcriptional program distinct from heat shock to support highly malignant human cancers. \textit{Cell}. 2012;150:549--562. \href{https://doi.org/10.1016/j.cell.2012.06.031}{DOI}.
 
-\bibitem{Zhang2020} Zhang Z, Ji J, et al. Characterization of the dual functional effects of heat shock proteins (HSPs) in cancer hallmarks to aid development of HSP inhibitors. \textit{Genome Med}. 2020. \href{https://doi.org/10.1186/s13073-020-00795-6}{DOI}.
+\bibitem{GDC} NCI Genomic Data Commons. mRNA analysis pipeline. \href{https://docs.gdc.cancer.gov/Data/Bioinformatics_Pipelines/Expression_mRNA_Pipeline/}{Pipeline documentation}.
+
+\bibitem{Reactome} Reactome. HSF1-mediated gene expression (R-HSA-5082356). Accessed 12 December 2026. \href{https://reactome.org/content/detail/R-HSA-5082356}{Reaction record}.
+
+\bibitem{Ritchie2015} Ritchie ME, Phipson B, Wu D, et al. Limma powers differential expression analyses for RNA-sequencing and microarray studies. \textit{Nucleic Acids Res}. 2015;43:e47. \href{https://doi.org/10.1093/nar/gkv007}{DOI}.
+
+\bibitem{Robinson2010} Robinson MD, Oshlack A. A scaling normalization method for differential expression analysis of RNA-seq data. \textit{Genome Biol}. 2010;11:R25. \href{https://doi.org/10.1186/gb-2010-11-3-r25}{DOI}.
+
+\bibitem{Rodina2016} Rodina A, Wang T, Yan P, et al. The epichaperome is an integrated chaperome network that facilitates tumour survival. \textit{Nature}. 2016;538:397--401. \href{https://doi.org/10.1038/nature19807}{DOI}.
+
+\bibitem{Roychowdhury2024} Roychowdhury T, McNutt SW, Pasala C, et al. Phosphorylation-driven epichaperome assembly is a regulator of cellular adaptability and proliferation. \textit{Nat Commun}. 2024;15:8912. \href{https://doi.org/10.1038/s41467-024-53178-5}{DOI}.
+
+\bibitem{Royston2013} Royston P, Parmar MKB. Restricted mean survival time: an alternative to the hazard ratio for the design and analysis of randomized trials with a time-to-event outcome. \textit{BMC Med Res Methodol}. 2013;13:152. \href{https://doi.org/10.1186/1471-2288-13-152}{DOI}.
 
 \bibitem{Shemesh2021} Shemesh N, Jubran J, Dror S, et al. The landscape of molecular chaperones across human tissues reveals a layered architecture of core and variable chaperones. \textit{Nat Commun}. 2021;12:2180. \href{https://doi.org/10.1038/s41467-021-22369-9}{DOI}.
 
 \bibitem{Shevtsov2024} Shevtsov M, Bobkov D, Yudintceva N, et al. Membrane-bound heat shock protein mHsp70 is required for migration and invasion of brain tumors. \textit{Cancer Res Commun}. 2024;4:2025--2044. \href{https://doi.org/10.1158/2767-9764.CRC-24-0094}{DOI}.
 
-\bibitem{Likhomanova2025} Likhomanova R, Oganesyan E, Yudintceva N, et al. Glioblastoma cell motility and invasion is regulated by membrane-associated heat shock protein Hsp70. \textit{J Neurooncol}. 2025;175:255--265. \href{https://doi.org/10.1007/s11060-025-05127-5}{DOI}.
-
-\bibitem{Fedorov2026} Fedorov VS, Kaneva VD, Kondratenko AA, Oganesian EA, Likhomanova RB, Kolesnichenko YuV, Nechaeva AS, Ziganshin RH, Yudintceva NM, Shevtsov MA. Molecular environment of the membrane-associated Hsp70 protein in glioblastoma progression (in Russian). \textit{Translational Medicine}. 2026;13(5):493--506. \href{https://doi.org/10.18705/2311-4495-2026-13-5-493-506}{DOI}.
+\bibitem{Shevtsov2026} Shevtsov M. The Epichaperome Matrix Theory: A systems-level model of active molecular organization. \textit{Cell Stress Chaperones}. 2026 Dec;31(6):100210. Epub 2026 Sep 1. \href{https://doi.org/10.1016/j.cstres.2026.100210}{DOI}.
 
 \bibitem{Shevtsov2026b} Shevtsov M. The extracellular epichaperome scaffold theory: polymerized matrix, self-assembled lipids, and mesoscale organization of chaperone networks. \textit{Front Cell Dev Biol}. 2026;14:2014464. \href{https://doi.org/10.3389/fcell.2026.2014464}{DOI}.
 
-\bibitem{Kuzu2025} Kuzu OF, Granerud LJT, Saatcioglu F. Navigating the landscape of protein folding and proteostasis: from molecular chaperones to therapeutic innovations. \textit{Signal Transduct Target Ther}. 2025;10:358. \href{https://doi.org/10.1038/s41392-025-02439-w}{DOI}.
+\bibitem{Sorokin2023} Sorokin M, Buzdin AA, Guryanova A, et al. Large-scale assessment of pros and cons of autopsy-derived or tumor-matched tissues as the norms for gene expression analysis in cancers. \textit{Comput Struct Biotechnol J}. 2023;21:3964--3986. \href{https://doi.org/10.1016/j.csbj.2023.07.040}{DOI}.
+
+\bibitem{XenaToil} UCSC Xena. TCGA, TARGET and GTEx gene expression (Toil RSEM TPM), 2016-09-03 snapshot. \href{https://toil.xenahubs.net/download/TcgaTargetGtex_rsem_gene_tpm.json}{Dataset metadata}.
+
+\bibitem{Viechtbauer2010} Viechtbauer W. Conducting meta-analyses in R with the metafor package. \textit{J Stat Softw}. 2010;36:1--48. \href{https://doi.org/10.18637/jss.v036.i03}{DOI}.
+
+\bibitem{Vivian2017} Vivian J, Rao AA, Nothaft FA, et al. Toil enables reproducible, open source, big biomedical data analyses. \textit{Nat Biotechnol}. 2017;35:314--316. \href{https://doi.org/10.1038/nbt.3772}{DOI}.
+
+\bibitem{Yan2021} Yan L, Shen S, et al. Comprehensive pan-cancer analysis of heat shock protein 110, 90, 70, and 60 families. \textit{Front Mol Biosci}. 2021;8:726244. \href{https://doi.org/10.3389/fmolb.2021.726244}{DOI}.
+
+\bibitem{Zhang2020} Zhang Z, Ji J, et al. Characterization of the dual functional effects of heat shock proteins (HSPs) in cancer hallmarks to aid development of HSP inhibitors. \textit{Genome Med}. 2020. \href{https://doi.org/10.1186/s13073-020-00795-6}{DOI}.
 
 \end{thebibliography}
+
 \clearpage
 \appendix
 \renewcommand{\thefigure}{S\arabic{figure}}

@@ -273,7 +273,7 @@ R^2=\frac{SS_{\mathrm{cond}}}{SS_{\mathrm{total}}},\qquad
 F=\frac{SS_{\mathrm{cond}}/(a-1)}{SS_{\mathrm{res}}/(N-a)}.
 $$
 
-PCA of the paired differences $D_{ig}=u_{g,T,i}-u_{g,A,i}$ (centered) describes heterogeneity of the tumor-minus-adjacent shift between patients. A descriptive CPE sensitivity reports the fractional reduction of total variance of $D$ after residualizing on the CPE rank, $1-\operatorname{Var}(D^{\perp})/\operatorname{Var}(D)$. This is not a CPE-adjusted PERMANOVA. None of these quantities tests the family-level network of Section 7, and none shows physical rewiring of an interaction network.
+PCA of the paired differences $D_{ig}=u_{g,T,i}-u_{g,A,i}$ (centered) describes heterogeneity of the tumor-minus-adjacent shift between patients. A descriptive CPE sensitivity reports the fractional reduction of total variance of $D$ after residualizing on the CPE rank, $1-\mathrm{Var}(D^{\perp})/\mathrm{Var}(D)$. This is not a CPE-adjusted PERMANOVA. None of these quantities tests the family-level network of Section 7, and none shows physical rewiring of an interaction network.
 
 ---
 

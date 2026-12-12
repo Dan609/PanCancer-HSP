@@ -48,7 +48,7 @@ summarize_dir <- function(full) {
   f <- list.files(full, recursive = TRUE, all.files = TRUE, no.. = TRUE)
   d <- list.dirs(full, recursive = TRUE, full.names = FALSE)
   sz <- if (length(f)) sum(file.info(file.path(full, f))$size, na.rm = TRUE) else 0
-  sprintf("[свернуто: %d файлов, %d подкаталогов, %s]", length(f), max(length(d) - 1, 0), human(sz))
+  sprintf("[collapsed: %d files, %d subdirs, %s]", length(f), max(length(d) - 1, 0), human(sz))
 }
 
 lines <- character(0)

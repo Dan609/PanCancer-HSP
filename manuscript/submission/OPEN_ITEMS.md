@@ -1,0 +1,27 @@
+# Open items before submission
+
+## Author data checks — no reanalysis performed in this revision
+
+| Audit ID | Exact source location | Required author check |
+|---|---|---|
+| M3 / N2 | `PanCancer_HSP_manuscript.tex`: Abstract Results; Results, “Holding the tumor set fixed isolates the reference contrast”; Discussion, “Tumor purity and secondary associations”; pipeline Step 5 and Fig. 4B | Using `results/hsp_followup/tables/HSP06_purity_sensitivity.tsv` and its CPE join, reconcile the 685 modeled pairs (primary and exploratory combined), 628 matched CPE values and 260 high-purity pairs. Establish the **cohort** denominator and whether it excludes CHOL, READ and STAD. Identify which estimates are near zero; stratify sign agreement by support for the full-cohort contrast or report subset and full-cohort effects together. Do not import the 11-cohort HSP11/HSP13 denominator. |
+| M5 / N3 | `supplement/pancancer_hsp_exploratory_results.tex`, `tab:hsp14full` (Table S11), LUAD dPC1 | Check 0.126 against the 95% percentile interval [0.140, 0.226]. Trace the row to `results/HSP14_full/HSP14_delta_pca_variance.tsv` and `HSP14_paired_bootstrap.tsv`; verify pairing, centering, eigenvalue denominator, statistic and quantile extraction. If reproducible, quantify bootstrap bias and justify the reported interval or prespecify a sensitivity interval; do not replace it ad hoc. |
+| M5 / N4 | Same table, KICH and LUSC dPC1 rows | Verify estimates 0.217 and 0.139 and lower bounds 0.216 and 0.137 on unrounded outputs; inspect bootstrap distributions and report any material bias. |
+| N5 | Main Results, “Survival and microenvironment associations are exploratory,” TME paragraph; pooled TME supplement figure | Reconcile 351 pooled estimates with the candidate grid of 135 signatures/score combinations × 3 models (405). Inspect `HSP10_pooled_correlations.tsv`, `HSP10_signature_coverage.tsv` and pooling eligibility in the HSP10 script. Account for non-estimable or excluded combinations; state denominators by model. |
+| N6 | Same Results paragraph, first sentence | Compare the two 231/405 counts against `HSP10_correlations_by_cancer.tsv`, grouped by model and BH status; check complete-case membership, valid-test denominators, and whether identical counts represent identical calls. |
+| N9 | Main Results, “The paired network shows selective coordination changes, not global strengthening”; Abstract Results, Discussion and Conclusions; Fig. 5A | Compare the COAD row in `HSP11_cohort_connectivity.tsv` with `HSP11_pooled_connectivity.tsv` and `HSP11_leave_one_cohort_out.tsv`. Confirm the observed cohort estimate, weighting, and omission interval from unrounded outputs. Report influence explicitly; do not infer a cohort value from rounded pooled means. |
+
+## Other reporting checks
+
+- **M6/M7:** Table of BH families with actual tested counts per branch/model, including non-estimable tests; list HSP/HSF1/UPR overlaps and retained score gene counts by background. Do not describe retrospective analysis as confirmatory or compare significance calls as independent replication.
+- **M8 (optional):** If requested, design a label-permutation sensitivity that preserves the relevant rank properties, paired samples, and family sizes; justify exchangeability and the null. Do not make it a condition for the editorial revision.
+- **M9:** Report exact Cox events/model parameters, adjustment sets and PH diagnostics from the saved model output; finalize REMARK checklist. Retain median splits as illustrative or as the explicitly distinct RMST estimand, not as clinical cutoffs. Interpret the ten-study funnel test cautiously. Confirm LGG coefficient-level interpretation against source diagnostics.
+- **M10:** If useful, tabulate BRCA/KIRC/LUAD separately from the nine remaining cohorts for the exploratory HSP13/HSP14 runs. Do not call the latter a held-out validation set or conflate HSP11 with the later pilot-informed branches.
+- **M11:** Identify R and package versions by run (especially limma, edgeR, TCGAbiolinks, GSVA, survRM2, metafor); use archived session information, not current CRAN releases. Confirm GDC metadata snapshot, HGNC download date, and actual web-resource access dates where not documented. Validate one clean run and document any lockfile before claiming one exists.
+- **Minor checks:** Compare the paired t and Wilcoxon discovery sets explicitly if reporting overlap; confirm journal-preferred full bibliography metadata before final export. Toil pseudocount sensitivity is optional and no new result is asserted. Consider renumbering supplement figures by first call-out if required by the journal.
+
+## Author and release decisions
+
+- Confirm affiliations, corresponding author/ORCIDs, CRediT roles, funding and funder role, acknowledgments, ethics/consent wording, competing interests and relevant coauthor publications, and AI-use disclosure. Confirm submission and preprint status separately for the cover letter.
+- Decide how to give reviewers access to the private GitHub repository. If authors approve deposit, verify archived contents, license, tag/commit and checksums, then replace the Zenodo DOI placeholder. Neither public release nor DOI assignment was performed.
+- After choosing a journal: check article category, abstract length/structure, figure limits and minimum type size, separate supplement files, citation/declaration style, reporting checklist, data/code-access policy, and cover-letter instructions. No journal-specific reformatting or APC was assumed.

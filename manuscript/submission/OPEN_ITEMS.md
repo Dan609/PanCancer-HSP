@@ -13,15 +13,21 @@
 
 ## Other reporting checks
 
-- **M6/M7:** Table of BH families with actual tested counts per branch/model, including non-estimable tests; list HSP/HSF1/UPR overlaps and retained score gene counts by background. Do not describe retrospective analysis as confirmatory or compare significance calls as independent replication.
+- **M6/M7:** The supplement now maps the BH families and documents established counts. Complete remaining eligible-test denominators from aggregate outputs, reconcile untestable entries, and tabulate exact HSP/HSF1/UPR overlaps and retained score gene counts by background. Do not describe retrospective analysis as confirmatory or compare significance calls as independent replication. A hierarchical adjustment would be a new analysis, not an editorial correction.
 - **M8 (optional):** If requested, design a label-permutation sensitivity that preserves the relevant rank properties, paired samples, and family sizes; justify exchangeability and the null. Do not make it a condition for the editorial revision.
-- **M9:** Report exact Cox events/model parameters, adjustment sets and PH diagnostics from the saved model output; finalize REMARK checklist. Retain median splits as illustrative or as the explicitly distinct RMST estimand, not as clinical cutoffs. Interpret the ten-study funnel test cautiously. Confirm LGG coefficient-level interpretation against source diagnostics.
+- **M9:** The model eligibility rule, tie handling and complete-case policy are now explicit. Report exact Cox events/model parameters, adjustment sets and PH diagnostics from the saved model output; finalize REMARK checklist. Verify and report uncertainty for heterogeneity estimates if reported. Retain median splits as illustrative or as the explicitly distinct RMST estimand, not as clinical cutoffs. Interpret the ten-study funnel test cautiously. Confirm LGG coefficient-level interpretation against source diagnostics.
 - **M10:** If useful, tabulate BRCA/KIRC/LUAD separately from the nine remaining cohorts for the exploratory HSP13/HSP14 runs. Do not call the latter a held-out validation set or conflate HSP11 with the later pilot-informed branches.
-- **M11:** Identify R and package versions by run (especially limma, edgeR, TCGAbiolinks, GSVA, survRM2, metafor); use archived session information, not current CRAN releases. Confirm GDC metadata snapshot, HGNC download date, and actual web-resource access dates where not documented. Validate one clean run and document any lockfile before claiming one exists.
-- **Minor checks:** Compare the paired t and Wilcoxon discovery sets explicitly if reporting overlap; confirm journal-preferred full bibliography metadata before final export. Toil pseudocount sensitivity is optional and no new result is asserted. Consider renumbering supplement figures by first call-out if required by the journal.
+- **M11:** The supplement records verified R and package versions for the expanded HSP13/HSP14 runs. Identify R and package versions for the other runs (especially limma, edgeR, TCGAbiolinks, GSVA, survRM2, metafor); use archived session information, not current CRAN releases. Confirm GDC metadata snapshot, HGNC download date, and actual web-resource access dates where not documented. Validate one clean run and document any lockfile before claiming one exists.
+- **Minor checks:** Compare the paired t and Wilcoxon discovery sets explicitly if reporting overlap; confirm journal-preferred full bibliography metadata before final export. Toil pseudocount sensitivity is optional and no new result is asserted. Supplementary figures are now ordered by first call-out; confirm numbering in the compiled proof.
 
 ## Author and release decisions
 
 - Confirm affiliations, corresponding author/ORCIDs, CRediT roles, funding and funder role, acknowledgments, ethics/consent wording, competing interests and relevant coauthor publications, and AI-use disclosure. Confirm submission and preprint status separately for the cover letter.
 - Decide how to give reviewers access to the private GitHub repository. If authors approve deposit, verify archived contents, license, tag/commit and checksums, then replace the Zenodo DOI placeholder. Neither public release nor DOI assignment was performed.
-- After choosing a journal: check article category, abstract length/structure, figure limits and minimum type size, separate supplement files, citation/declaration style, reporting checklist, data/code-access policy, and cover-letter instructions. No journal-specific reformatting or APC was assumed.
+- Complete Hadizadeh Esfahani 2018 (PMC5766242) and Yang 2026 (PMC13674402) from author-approved metadata; the two entries currently contain only fields supplied in the audit.
+
+## Journal reformat checklist (after selection)
+
+- Review NAR Genomics and Bioinformatics first, as suggested by the audit; verify current fit and requirements before choosing. The audit flags NAR Cancer as a weaker fit for a public-data-only study without experimental validation.
+- Confirm article category and abstract length/structure; check figure limits, continued-figure rules and minimum type size; separate supplement files if required.
+- Align citations, declarations, reporting checks, reviewer code access and cover letter with the chosen journal. No journal-specific reformatting or APC was assumed.

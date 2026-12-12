@@ -17,7 +17,7 @@
 \usepackage{xurl}
 \iftoggle{showfaq}{\usepackage[most]{tcolorbox}}{}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta}
+\usetikzlibrary{arrows.meta,calc,backgrounds}
 \providecommand{\tbd}[1]{\textcolor{red}{[#1]}}
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
@@ -169,7 +169,7 @@ To distinguish expression changes from changes in coordination, we proceeded in 
 \section{Materials and methods}
 
 \subsection{Panel and annotation}
-The version 0.1 panel has one row per approved HGNC symbol and stable Ensembl gene identifier \citep{HGNC,GENCODE}. We grouped 104 chaperome components into HSPA, HSPB, HSPC, HSPD/HSPE, HSPH, DNAJ, CCT, and selected co-chaperones. The four annotated heat shock factors (HSF1, HSF2, HSF4, HSF5) were retained for gene-level analysis but excluded from the family-balanced score. Historical lists were reconciled as annotations rather than evidence of prior model runs. The ten-gene HSF1-response set comprised the nine genes in our panel from the Reactome reaction R-HSA-5082356 output entity R-HSA-5096380 (HSPA1A, HSPA1B, HSPA1L, HSPA8, CRYAB, HSPB8, HSP90AA1, HSP90AB1 and DNAJB1), plus HSPB1, which is named in the reaction description. HSBP1 was an output member but not in our panel; it was not scored. Pathway membership, literature-derived binding annotations, and functional regulation were recorded separately \citep{Reactome,Mendillo2012}. The ER/UPR score used the full 113-gene source Hallmark UPR set before expression and mapping filters, not its overlap with the HSP panel \citep{Liberzon2015}. Source snapshots, checksums, membership and annotation coverage are listed in Appendix~\ref{app:data}.
+The version 0.1 panel has one row per approved HGNC symbol and stable Ensembl gene identifier \citep{HGNC,GENCODE}. We grouped 104 chaperome components into HSPA, HSPB, HSPC, HSPD/HSPE, HSPH, DNAJ, CCT, and selected co-chaperones. The four annotated heat shock factors (HSF1, HSF2, HSF4, HSF5) were retained for gene-level analysis but excluded from the family-balanced score. Historical lists were reconciled as annotations rather than evidence of prior model runs. The ten-gene HSF1-response set comprised the nine genes in our panel from the Reactome reaction R-HSA-5082356 output entity R-HSA-5096380 (HSPA1A, HSPA1B, HSPA1L, HSPA8, CRYAB, HSPB8, HSP90AA1, HSP90AB1 and DNAJB1), plus HSPB1, which is named in the reaction description. HSBP1 was an output member but not in our panel; it was not scored. Pathway membership, literature-derived binding annotations, and functional regulation were recorded separately \citep{Reactome,Mendillo2012}. The ER/UPR score used the full 113-gene source Hallmark UPR set before expression and mapping filters, not its overlap with the HSP panel \citep{Liberzon2015}. Source snapshots, checksums, membership and annotation coverage are listed in Appendix~\ref{app:data}. The overall flow of data, models and analyses is summarized in Figure~\ref{fig:s_pipeline_scheme}.
 
 \subsection{Primary matched TCGA analysis}
 We matched 10,897 indexed GDC STAR-count files in 32 projects to GDC metadata via file UUID and checked file identity, workflow, and sample/aliquot linkage \citep{GDC}. Model inputs were checked against GDC MD5 hashes. Within each project, an eligible pair required a primary tumor (TCGA sample code 01) and a solid tissue normal (code 11) from the same patient. If either arm had multiple eligible files, we excluded the case rather than choosing an aliquot based on expression. We modeled cohorts with at least ten pairs in the primary reporting tier and cohorts with five to nine pairs in the exploratory tier. Cohorts below five pairs were not modeled.
@@ -574,6 +574,105 @@ here.
 \clearpage
 
 \section{Analysis pipeline}\label{app:pipeline}
+
+% ===== Appendix block: analysis pipeline scheme (English) =====
+% Requires in the preamble:  \usepackage{tikz}  and  \usetikzlibrary{arrows.meta,calc,backgrounds}
+% Paste inside the appendix, e.g. before or after the existing workflow figure (Figure S11 in the current PDF).
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\sffamily\scriptsize,
+  box/.style={rounded corners=2.5pt,draw,line width=.5pt,align=center,text width=2.75cm,minimum height=1.25cm,inner sep=2.5pt,text=black!75},
+  wide/.style={box,text width=15.2cm,minimum height=1.1cm},
+  half/.style={box,text width=7.2cm,minimum height=1.25cm},
+  dat/.style={box,fill=blue!10,draw=blue!35!gray},
+  prep/.style={box,fill=green!11,draw=green!35!gray},
+  mod/.style={box,fill=orange!13,draw=orange!40!gray},
+  ana/.style={box,fill=violet!11,draw=violet!35!gray},
+  res/.style={box,fill=teal!12,draw=teal!35!gray},
+  lim/.style={box,fill=red!7,draw=red!35!gray},
+  outbox/.style={box,fill=gray!12,draw=gray!50},
+  exploratory/.style={dash pattern=on 2.2pt off 1.6pt},
+  arr/.style={-{Stealth[length=1.6mm,width=1.2mm]},line width=.45pt,black!45},
+  tier/.style={font=\sffamily\bfseries\tiny,text=black!45,anchor=north west}
+]
+% --- tier bands ---
+\begin{scope}[on background layer]
+\fill[blue!5,rounded corners=3pt]   (-1.75,1.0)   rectangle (14.55,-0.95);
+\fill[green!5,rounded corners=3pt]  (-1.75,-1.4)  rectangle (14.55,-3.35);
+\fill[orange!6,rounded corners=3pt] (-1.75,-3.8)  rectangle (14.55,-5.75);
+\fill[violet!5,rounded corners=3pt] (-1.75,-6.2)  rectangle (14.55,-8.15);
+\fill[teal!6,rounded corners=3pt]   (-1.75,-8.6)  rectangle (14.55,-10.55);
+\fill[gray!6,rounded corners=3pt]   (-1.75,-10.8) rectangle (14.55,-12.75);
+\end{scope}
+\node[tier] at (-1.7,0.95)   {1 \ DATA};
+\node[tier] at (-1.7,-1.45)  {2 \ PREPARATION};
+\node[tier] at (-1.7,-3.85)  {3 \ MODELS AND SCORES};
+\node[tier] at (-1.7,-6.25)  {4 \ ANALYSES AND SENSITIVITY};
+\node[tier] at (-1.7,-8.65)  {5 \ RESULTS};
+\node[tier] at (-1.7,-10.85) {6 \ OUTPUT AND LIMITS OF INTERPRETATION};
+% --- tier 1: data ---
+\node[dat] (d1) at (0,-0.1)    {\textbf{GDC / TCGA}\\STAR counts, GENCODE v36\\32 projects indexed};
+\node[dat] (d2) at (3.2,-0.1)  {\textbf{Gene sets}\\HGNC, Reactome HSF1,\\Hallmark UPR (113 genes)};
+\node[dat] (d3) at (6.4,-0.1)  {\textbf{UCSC Xena Toil}\\TCGA + GTEx, GENCODE v23\\$\log_2(\mathrm{TPM}+0.001)$};
+\node[dat] (d4) at (9.6,-0.1)  {\textbf{CPE}\\consensus tumor\\purity estimate};
+\node[dat] (d5) at (12.8,-0.1) {\textbf{TCGA-CDR}\\overall survival\\clinical data};
+% --- tier 2: preparation ---
+\node[prep] (p1) at (0,-2.5)    {\textbf{Pairing}\\codes 01 and 11; 715 $\to$ 699\\668 + 17 pairs; A04};
+\node[prep] (p2) at (3.2,-2.5)  {\textbf{Panel v0.1}\\108 genes: 104 + 4 HSF\\8 families; B09};
+\node[prep] (p3) at (6.4,-2.5)  {\textbf{Toil extraction}\\and split by tissue\\A07, A08};
+\node[prep] (p4) at (9.6,-2.5)  {\textbf{CPE linkage}\\first 15 barcode\\characters; HSP06};
+\node[prep] (p5) at (12.8,-2.5) {\textbf{Clinical linkage}\\OS, 10-year censoring\\HSP08};
+% --- tier 3: models ---
+\node[mod] (m1) at (0,-4.9)    {\textbf{Paired limma--voom}\\patient effects, TMM\\B10};
+\node[mod] (m2) at (3.2,-4.9)  {\textbf{Rank scores}\\HSP $\cdot$ HSF1 $\cdot$ ER/UPR\\$u=\tfrac{r-1}{m-1}-\tfrac12$; B10};
+\node[mod] (m3) at (6.4,-4.9)  {\textbf{Toil contrasts}\\tumor, adjacent tissue,\\GTEx; Welch; B12--B14};
+\node[mod,exploratory] (m4) at (12.8,-4.9) {\textbf{Cox models}\\HSP per SD, $\ge$20 events\\HSP08};
+% --- tier 4: analyses ---
+\node[ana] (a) at (0,-7.3)     {\textbf{Gene level}\\1,488 tests, BH: 973\\(612 higher, 361 lower); HSP07};
+\node[ana] (b) at (3.2,-7.3)   {\textbf{Scores}\\paired $t$, BH (45 tests)\\Wilcoxon, LOPO; B11};
+\node[ana] (d) at (6.4,-7.3)   {\textbf{Family network}\\Spearman, Fisher $z$, $\Delta C$\\bootstrap 3,999; HSP11};
+\node[ana] (c) at (9.6,-7.3)   {\textbf{Reference and purity}\\bridge on the same tumors\\CPE $\ge$ 0.8; HSP06};
+\node[ana,exploratory] (e) at (12.8,-7.3) {\textbf{Meta-analysis}\\REML + KH; 5-year RMST\\ssGSEA; HSP08--HSP10};
+% --- tier 5: results ---
+\node[res,wide] (o1) at (6.4,-9.7) {\textbf{Results:} Figures 1--5, supplementary figures and tables (HSP12)\\ER/UPR higher in 14 of 15 $\cdot$ HSF1 response lower in 12, higher in 1 $\cdot$ HSP higher in 3, lower in 7 $\cdot$ $\Delta C=-0.061$, interval includes 0 without COAD};
+% --- tier 6: output and limits ---
+\node[outbox,half]  (o2) at (2.5,-11.9)  {\textbf{Output}\\article, supplement, aggregate tables\\and run records (scripts, session information)};
+\node[lim,half]  (o3) at (10.3,-11.9) {\textbf{Limits of interpretation (bulk RNA-seq)}\\no evidence of HSF1 activity, UPR-branch activation,\\epichaperome assembly, transport, causality or clinical utility};
+% --- arrows ---
+\foreach \i in {1,...,5}{\draw[arr] (d\i.south) -- (p\i.north);}
+\draw[arr] (p1.south) -- (m1.north);
+\draw[arr] (p2.south) -- (m2.north);
+\draw[arr] (p3.south) -- (m3.north);
+\draw[arr] (p5.south) -- (m4.north);
+\draw[arr] ($(p2.south)+(-0.9,0)$) -- ++(0,-0.3) -| ($(m1.north)+(0.9,0)$);
+\draw[arr] ($(p1.south)+(0.5,0)$) -- ++(0,-0.5) -| ($(m2.north)+(-0.5,0)$);
+\draw[arr] ($(p2.south)+(0.9,0)$) -- ++(0,-0.3) -| ($(m3.north)+(-0.9,0)$);
+\draw[arr] (m1.south) -- (a.north);
+\draw[arr] (m2.south) -- (b.north);
+\draw[arr] ($(m2.south)+(0.7,0)$) -- ++(0,-0.35) -| ($(d.north)+(-0.7,0)$);
+\draw[arr] ($(m3.south)+(0.7,0)$) -- ++(0,-0.35) -| ($(c.north)+(-0.7,0)$);
+\draw[arr] (p4.south) -- (c.north);
+\draw[arr] (m4.south) -- (e.north);
+\foreach \n in {a,b,d,c,e}{\draw[arr] (\n.south) -- (\n.south |- o1.north);}
+\draw[arr] (o2.north |- o1.south) -- (o2.north);
+\draw[arr] (o3.north |- o1.south) -- (o3.north);
+% --- legend ---
+\node[font=\sffamily\bfseries\tiny,text=black!50,anchor=west] at (-1.7,-13.2) {LEGEND};
+\draw[fill=blue!10,draw=blue!35!gray]     (0.3,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {data};
+\draw[fill=green!11,draw=green!35!gray]   (1.8,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {preparation};
+\draw[fill=orange!13,draw=orange!40!gray] (4.0,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {models};
+\draw[fill=violet!11,draw=violet!35!gray] (5.7,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {analyses};
+\draw[fill=teal!12,draw=teal!35!gray]     (7.6,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {results};
+\draw[fill=red!7,draw=red!35!gray]        (9.3,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {limits};
+\draw[fill=white,draw=black!45,dash pattern=on 2.2pt off 1.6pt] (10.9,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {exploratory analysis};
+\end{tikzpicture}
+\caption{Overview of the analysis pipeline: data $\to$ preparation $\to$ models and scores $\to$ analyses $\to$ results. Colors mark stages; dashed borders mark exploratory analyses (survival and microenvironment). Identifiers (A04, B09--B14, HSP06--HSP12) are script names in the project repository. The gene-level exploratory extensions (HSP13, HSP14) are described in Appendix~C and are not drawn here.}\label{fig:s_pipeline_scheme}
+\end{figure}
+% ===== end of block =====
+
+Figure~\ref{fig:s_pipeline_scheme} gives an overview of the full pipeline, from the public data sources through the paired models, rank scores and sensitivity analyses to the results and the limits of their interpretation. Figure~\ref{fig:pipeline} distinguishes the matched GDC analysis, the external Toil comparisons, and the branches that reuse their inputs. Table~\ref{tab:pipeline} gives a plain-language and technical account of the numbered steps; the script identifiers in Figure~\ref{fig:s_pipeline_scheme} (for example B10, HSP06, HSP11) correspond to the steps in this table. Appendix~C details the exploratory extensions, which are not drawn in Figure~\ref{fig:s_pipeline_scheme}.
+
 Figure~\ref{fig:pipeline} distinguishes the matched GDC analysis, the external Toil comparisons, and the branches that reuse their inputs. Table~\ref{tab:pipeline} gives a plain-language and technical account of the numbered steps; Appendix~\ref{app:hsp1314} details the exploratory extensions.
 
 \begin{figure}[!p]\centering

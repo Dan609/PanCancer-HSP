@@ -113,7 +113,12 @@ All paths are relative to the analysis project. The separate code-and-tables arc
 \caption{Companion tables and reading guide.}\label{tab:companion}\\
 \toprule
 \textbf{Data block} & \textbf{Contents and reading key}\\
-\midrule\endhead
+\midrule
+\endfirsthead
+\toprule
+\textbf{Data block} & \textbf{Contents and reading key}\\
+\midrule
+\endhead
 Panel and mapping & Panel v0.1 (\file{data/panels/panel_HSP.tsv}); companion coverage, historical-list reconciliation, source checksums, and GMT are in the same project directory. Clinical or functional evidence cannot be inferred from the annotation flags. \\
 GDC eligibility and reproducibility & \datalink{tables/HSP_Paired_TCGA/tcga_paired_cohort_inventory.tsv}{Project inventory}; file-to-aliquot manifest and run QC record eligibility, pairs, feature coverage, library sizes, and hashes. \\
 Paired GDC effect and sensitivity & \datalink{tables/HSP_Paired_TCGA/tcga_de_HSP.tsv}{Gene effects}, \datalink{tables/HSP_Paired_TCGA/tcga_score_paired_tests.tsv}{score contrasts}, and \datalink{tables/HSP_Paired_TCGA/tcga_score_sensitivity.tsv}{Wilcoxon/leave-one-pair-out}. Gene tables distinguish transcriptome, within-panel, and primary pan-cancer BH families; score tables include CIs and sizes. \\

@@ -2,7 +2,7 @@
 
 ```text
 # File tree of PanCancer-HSP
-# Generated: 2026-12-12 18:47
+# Generated: 2026-12-12 19:35
 
 PanCancer-HSP/
 ├── data/
@@ -38,6 +38,8 @@ PanCancer-HSP/
 │   ├── gtex_extension.md  (4.5 KB)
 │   ├── gtex_external_arm.md  (2.9 KB)
 │   ├── letter.md  (8.2 KB)
+│   ├── project_tree.md  (40.2 KB)
+│   ├── project_tree.txt  (40.1 KB)
 │   └── reproduce_hsp_pipeline.md  (8.9 KB)
 ├── manuscript/
 │   ├── data/
@@ -275,13 +277,13 @@ PanCancer-HSP/
 │   ├── PanCancer_HSP_coauthor_supplement_proof.pdf  (2.2 MB)
 │   ├── PanCancer_HSP_coauthor_workflow_proof.pdf  (2.1 MB)
 │   ├── PanCancer_HSP_compact_figures_proof.pdf  (1.9 MB)
-│   ├── PanCancer_HSP_manuscript.aux  (49.1 KB)
+│   ├── PanCancer_HSP_manuscript.aux  (51.1 KB)
 │   ├── PanCancer_HSP_manuscript.build  (21.0 B)
-│   ├── PanCancer_HSP_manuscript.log  (58.7 KB)
-│   ├── PanCancer_HSP_manuscript.out  (8.2 KB)
-│   ├── PanCancer_HSP_manuscript.pdf  (2.2 MB)
-│   ├── PanCancer_HSP_manuscript.synctex.gz  (449.7 KB)
-│   └── PanCancer_HSP_manuscript.tex  (89.7 KB)
+│   ├── PanCancer_HSP_manuscript.log  (58.6 KB)
+│   ├── PanCancer_HSP_manuscript.out  (8.0 KB)
+│   ├── PanCancer_HSP_manuscript.pdf  (2.1 MB)
+│   ├── PanCancer_HSP_manuscript.synctex.gz  (459.2 KB)
+│   └── PanCancer_HSP_manuscript.tex  (89.8 KB)
 ├── reports/
 │   └── .gitkeep  (0.0 B)
 ├── results/
@@ -718,12 +720,12 @@ PanCancer-HSP/
 │   ├── HSP13_full.R  (6.0 KB)
 │   ├── HSP13_gene_coexpression_topology.R  (14.7 KB)
 │   ├── HSP14_pca_hsp.R  (14.0 KB)
-│   ├── HSP15_project_tree.R  (5.6 KB)
 │   ├── HSP15_render_manuscript_figure5.py  (10.3 KB)
 │   ├── HSP16_render_manuscript_figures1_4.py  (16.7 KB)
 │   ├── HSP17_render_supplement_survival.py  (5.2 KB)
 │   ├── HSP18_render_supplement_tme.py  (4.2 KB)
-│   └── HSP19_render_supplement_print.py  (18.0 KB)
+│   ├── HSP19_render_supplement_print.py  (18.0 KB)
+│   └── HSP20_project_tree.R  (5.6 KB)
 ├── .gitignore  (620.0 B)
 ├── 00_config.R  (788.0 B)
 ├── LICENSE  (1.0 KB)
@@ -731,25 +733,25 @@ PanCancer-HSP/
 ├── README.md  (24.2 KB)
 └── setup_project.R  (20.0 KB)
 
-Files (after exclusions): 1240
+Files (after exclusions): 1282
 By top-level folder:
-  .git: 465
-  results: 400
+  .git: 503
+  results: 401
   manuscript: 244
   scripts: 41
   data: 39
-  .Rproj.user: 32
-  docs: 12
+  .Rproj.user: 33
+  docs: 14
   (root): 6
   reports: 1
 Top extensions:
-  (none): 506
+  (none): 545
   tsv: 232
   pdf: 178
   png: 127
-  txt: 40
+  txt: 41
   r: 31
-  md: 28
+  md: 29
   graphml: 18
   gz: 15
   sample: 14

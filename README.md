@@ -189,7 +189,7 @@ which gives a descriptive decomposition of reference dependence. It does not cor
 
 $$
 \hat\Delta_{\mathrm{std}}=\sum_k w_k(\bar x_{1k}-\bar x_{2k}),\qquad
-\widehat{\operatorname{Var}}=\sum_k w_k^2\left(\frac{s_{1k}^2}{n_{1k}}+\frac{s_{2k}^2}{n_{2k}}\right),
+\widehat{\mathrm{Var}}=\sum_k w_k^2\left(\frac{s_{1k}^2}{n_{1k}}+\frac{s_{2k}^2}{n_{2k}}\right),
 $$
 
 with Welch-Satterthwaite intervals. BH is applied separately to genes and scores, and separately to the pilot (12 tests) and extension (66 tests) families. Shared TCGA tumors and GTEx donors make several contrasts statistically dependent.
@@ -199,14 +199,14 @@ with Welch-Satterthwaite intervals. BH is applied separately to genes and scores
 With the consensus purity estimate $\mathrm{CPE}_i$ of the tumor specimen, the high-purity paired shift is
 
 $$
-\bar d^{(0.8)}=\frac{1}{|\mathcal H|}\sum_{i\in\mathcal H}d_i,\qquad \mathcal H=\{i:\mathrm{CPE}_i\ge 0.8\},
+\bar d^{(0.8)}=\frac{1}{|\mathcal H|}\sum_{i\in\mathcal H}d_i,\qquad \mathcal H=\lbrace i:\mathrm{CPE}_i\ge 0.8\rbrace,
 $$
 
 evaluated only if $|\mathcal H|\ge5$, with each patient keeping their own adjacent control. In tumor-only analyses, Spearman's $\rho(\mathrm{CPE},S_T)$ is computed when at least ten values are available. This preserves the paired comparator but neither deconvolves the signal nor shows gene-level insensitivity to purity.
 
 ### 7. Family-level coordination network
 
-For each condition $a\in\{T,A\}$ and each pair of families $f<g$ (28 edges for 8 families), the Spearman correlation across patients is computed on family scores, $\rho^{(a)}_{fg}$, and transformed by $z=\operatorname{artanh}\rho$. The edge shift and the mean signed cross-family connectivity shift are
+For each condition $a\in\{T,A\}$ and each pair of families $f<g$ (28 edges for 8 families), the Spearman correlation across patients is computed on family scores, $\rho^{(a)}_{fg}$, and transformed by $z=\tanh^{-1}\rho$. The edge shift and the mean signed cross-family connectivity shift are
 
 $$
 \Delta z_{fg}=z^{(T)}_{fg}-z^{(A)}_{fg},\qquad
@@ -226,20 +226,20 @@ $$
 with follow-up administratively censored at 10 years, at least 20 events, and covariates (age, sex, AJCC stage where available) subject to roughly ten events per fitted parameter. Proportional hazards is checked with scaled Schoenfeld residuals. Cohort log hazard ratios $\hat\theta_k$ are pooled by random effects with REML estimation of $\tau^2$:
 
 $$
-\hat\theta_k=\mu+u_k+e_k,\quad u_k\sim\mathcal N(0,\tau^2),\; e_k\sim\mathcal N(0,v_k),\qquad
-\hat\mu=\frac{\sum_k w_k\hat\theta_k}{\sum_k w_k},\; w_k=\frac1{v_k+\hat\tau^2},
+\hat\theta_k=\mu+u_k+e_k,\quad u_k\sim\mathcal N(0,\tau^2),\quad e_k\sim\mathcal N(0,v_k),\qquad
+\hat\mu=\frac{\sum_k w_k\hat\theta_k}{\sum_k w_k},\quad w_k=\frac1{v_k+\hat\tau^2},
 $$
 
 with Knapp-Hartung inference:
 
 $$
-\operatorname{SE}_{\mathrm{KH}}(\hat\mu)=\sqrt{\frac{1}{K-1}\sum_k w_k\,\frac{(\hat\theta_k-\hat\mu)^2}{\sum_j w_j}},\qquad \hat\mu\pm t_{K-1,\,0.975}\operatorname{SE}_{\mathrm{KH}}.
+\mathrm{SE}_{\mathrm{KH}}(\hat\mu)=\sqrt{\frac{1}{K-1}\sum_k w_k\,\frac{(\hat\theta_k-\hat\mu)^2}{\sum_j w_j}},\qquad \hat\mu\pm t_{K-1,0.975}\,\mathrm{SE}_{\mathrm{KH}}.
 $$
 
 Five-year restricted mean survival time is
 
 $$
-\mathrm{RMST}(\tau)=\int_0^{\tau}\hat S(t)\,dt,\qquad \Delta_{\mathrm{RMST}}=\mathrm{RMST}_{\text{high}}(\tau)-\mathrm{RMST}_{\text{low}}(\tau),\;\; \tau=5\text{ years},
+\mathrm{RMST}(\tau)=\int_0^{\tau}\hat S(t)\,dt,\qquad \Delta_{\mathrm{RMST}}=\mathrm{RMST}_{\text{high}}(\tau)-\mathrm{RMST}_{\text{low}}(\tau),\quad \tau=5\text{ years},
 $$
 
 where "high" is strictly above the cohort median. Cox models are also fitted separately before and after 2 years of follow-up; separate period tests are not a formal test of a time interaction. Microenvironment correlations are pooled through Fisher's $z$ with variance approximately $1/(n-3-d)$ for $d$ covariates.
@@ -261,7 +261,7 @@ with $M$ edges and degrees $k_i$, together with transitivity, mean clustering, l
 **Inference.** Intervals come from a patient-paired bootstrap (patients resampled with both specimens). A second, weaker null swaps tumor and adjacent labels within each pair with probability $1/2$; its $p$-value
 
 $$
-p=\frac{1+\#\{b:|\Delta^{*}_{b}|\ge|\Delta_{\mathrm{obs}}|\}}{B+1}
+p=\frac{1+\left|\lbrace b:\ |\Delta^{*}_{b}|\ge|\Delta_{\mathrm{obs}}|\rbrace\right|}{B+1}
 $$
 
 tests exchangeability of the two tissues, which is a stronger hypothesis than equality of correlation matrices, and its smallest attainable value is $1/(B+1)$. The bootstrap interval is therefore the primary inference.

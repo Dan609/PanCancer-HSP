@@ -574,49 +574,40 @@ here.
 \clearpage
 
 \section{Analysis pipeline: a guide for non-specialists and specialists}\label{app:pipeline}
-Figure~\ref{fig:pipeline} shows the order of the analysis, and Table~\ref{tab:pipeline} explains each numbered step twice: in plain language and in technical detail. Every step uses public data, and every box corresponds to scripts and tables in the repository.
+Figure~\ref{fig:pipeline} distinguishes the matched GDC analysis, the external Toil comparisons, and the branches that reuse their inputs. Table~\ref{tab:pipeline} gives a plain-language and technical account of the numbered steps; Appendix~\ref{app:hsp1314} details the exploratory extensions.
 
 \begin{figure}[!p]\centering
 \begin{tikzpicture}[
-  font=\footnotesize, >={Stealth[length=2.2mm]},
-  base/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, minimum height=1.5cm},
-  nar/.style={base, text width=3.4cm}, wide/.style={base, text width=7.2cm},
-  cdata/.style={fill=blue!10, draw=blue!50!black},
-  cproc/.style={fill=green!10, draw=green!40!black},
-  cstat/.style={fill=orange!12, draw=orange!60!black},
-  cexp/.style={fill=gray!12, draw=gray!70, dashed},
-  arr/.style={->, thick}, dasharr/.style={->, thick, dashed}]
-\node[nar,cdata] (D1) at (0,0) {\textbf{GDC STAR counts}\\10,897 files, 32 projects};
-\node[nar,cdata] (D2) at (4.1,0) {\textbf{TCGA-CDR}\\clinical data and survival};
-\node[nar,cdata] (D3) at (8.2,0) {\textbf{UCSC Xena Toil}\\TCGA and GTEx, RSEM};
-\node[nar,cdata] (D4) at (12.3,0) {\textbf{Gene panel v0.1}\\108 genes, HSF1 set, Hallmark UPR};
-\node[wide,cproc] (S1) at (2.05,-2.6) {\textbf{1 Pairing and quality control}\\tumor (01) and solid normal (11) from the same patient; checksums\\699 clean pairs $\rightarrow$ 668 in 15 primary cohorts};
-\node[wide,cstat] (S4) at (10.25,-2.6) {\textbf{4 External references (Toil)}\\tumor vs GTEx and adjacent vs GTEx for the same tumors\\GBM against two cortical regions};
-\node[nar,cstat] (S2) at (0,-5.6) {\textbf{2 Gene model}\\limma--voom with patient effect\\1,488 tests};
-\node[nar,cstat] (S3) at (4.1,-5.6) {\textbf{3 Rank scores}\\HSP, HSF1-response, ER/UPR\\45 score tests};
-\node[wide,cstat] (S5) at (10.25,-5.6) {\textbf{5 Purity check}\\CPE $\geq$ 0.8 subset\\11 of 12 cohorts keep the direction};
-\node[wide,cstat] (S6) at (2.05,-8.6) {\textbf{6 Family network}\\Spearman across patients, 8 nodes, 28 edges\\paired bootstrap; 614 pairs in 12 cohorts};
-\node[wide,cexp] (S7) at (10.25,-8.6) {\textbf{7 Survival (exploratory)}\\Cox and restricted mean survival time};
-\node[wide,cexp] (S8) at (10.25,-11.4) {\textbf{8 Microenvironment (exploratory)}\\ssGSEA marker scores, Rho and PP2A pilot};
-\draw[arr] (D1.south) -- (D1.south |- S1.north);
-\draw[arr] (D2.south) -- (D2.south |- S1.north);
-\draw[arr] (D3.south) -- (D3.south |- S4.north);
-\draw[arr] (D4.south) -- (D4.south |- S4.north);
-\draw[arr] (S2.north |- S1.south) -- (S2.north);
-\draw[arr] (S3.north |- S1.south) -- (S3.north);
-\draw[arr] (S4.south) -- (S5.north);
-\draw[arr] (S3.east) -- (S5.west);
-\draw[arr] (S2.south) -- (S2.south |- S6.north);
-\draw[arr] (S3.south) -- (S3.south |- S6.north);
-\draw[dasharr] (S3.south east) -- ++(0.4,0) |- (S7.west);
-\draw[dasharr] (S3.south east) -- ++(0.4,0) |- (S8.west);
-\node[anchor=north west, align=left, font=\scriptsize, text width=7.2cm] at (-1.65,-10.3) {%
-\fcolorbox{blue!50!black}{blue!10}{\phantom{xx}} input data\quad
-\fcolorbox{green!40!black}{green!10}{\phantom{xx}} data processing\\[2pt]
-\fcolorbox{orange!60!black}{orange!12}{\phantom{xx}} statistical analysis\quad
-\fcolorbox{gray!70}{gray!12}{\phantom{xx}} exploratory (dashed)};
+  font=\small, >={Stealth[length=1.9mm]},
+  box/.style={draw, rounded corners=2pt, align=left, inner xsep=5pt, inner ysep=4pt, text width=7.15cm, minimum height=1.51cm},
+  wide/.style={box,text width=15.2cm,minimum height=1.13cm},
+  input/.style={fill=blue!7,draw=blue!55!black},
+  primary/.style={fill=blue!3,draw=blue!55!black},
+  check/.style={fill=orange!9,draw=orange!60!black},
+  exploratory/.style={fill=gray!7,draw=gray!80!black,dashed},
+  flow/.style={->,semithick,draw=black!72},
+  secondary/.style={flow,dashed}]
+\node[wide,input] (shared) at (4.05,0) {\textbf{0 \quad Shared definitions and auxiliary data}\\HGNC/Ensembl panel: 108 genes; eight chaperone families; curated HSF1 and Hallmark ER/UPR sets.\\Tumor purity (CPE) for sensitivity analyses; TCGA-CDR for survival linkage only.};
+\node[box,input] (gdc) at (0,-2.65) {\textbf{A \quad GDC STAR counts: patient-matched track}\\\textbf{1} Check files and barcodes; remove ambiguous cases. Of 699 unambiguous pairs, 668 enter 15 primary cohorts; 17 enter two exploratory cohorts.};
+\node[box,input] (toil) at (8.1,-2.65) {\textbf{B \quad Toil TCGA / GTEx: external-reference track}\\Harmonized RSEM expression; map genes and define a common coding universe within each comparison. Keep primary tumors, adjacent tissue and GTEx donors distinct.};
+\node[box,primary] (paired) at (0,-5.40) {\textbf{2--3 \quad Paired changes in RNA and rank scores}\\Patient-blocked limma--voom for RNA (1,488 tests); three paired rank scores (45 tests). Separate BH families; Wilcoxon and pair-omission checks.};
+\node[box,primary] (refs) at (8.1,-5.40) {\textbf{4 \quad What changes with the reference?}\\Pilot + extension: tumor and adjacent vs GTEx; regional GBM/COAD references and pilot sex standardization. Linked bridge: same tumors vs adjacent or GTEx.};
+\node[box,check] (purity) at (0,-7.95) {\textbf{5 \quad Sensitivity to estimated tumor purity}\\Keep matched pairs with tumor CPE $\geq0.8$ and compare with the full paired score contrast; no deconvolution.};
+\node[box,exploratory] (surv) at (8.1,-7.95) {\textbf{7 \quad Survival after TCGA-CDR linkage}\\Cohort Cox models and proportional-hazards checks; five-year restricted mean survival, pooling and influence analysis.};
+\node[box,check] (network) at (0,-10.45) {\textbf{6 \quad Family-level RNA coexpression (HSP11)}\\12 cohorts, 614 pairs; compare 28 family correlations across tissues. Paired bootstrap; omission, threshold and purity checks.};
+\node[box,exploratory] (tme) at (8.1,-10.45) {\textbf{8 \quad Tumor microenvironment marker pilot}\\Three tumor cohorts; ssGSEA marker correlations in all tumors, purity-complete tumors, and the same tumors after CPE adjustment.};
+\node[wide,exploratory] (extensions) at (4.05,-13.15) {\textbf{9--10 \quad Separate exploratory extensions on the 12 matched GDC cohorts}\\HSP13: modularity of strong positive gene-level correlations. HSP14: PCA of profiles and paired differences; patient-blocked PERMANOVA. Neither validates HSP11 or measures physical interactions.};
+\draw[flow] (shared.south -| gdc.north) -- (gdc.north);
+\draw[flow] (shared.south -| toil.north) -- (toil.north);
+\draw[flow] (gdc) -- (paired);
+\draw[flow] (toil) -- (refs);
+\draw[flow] (paired) -- (purity);
+\draw[flow] (gdc.west) -- ++(-.16,0) |- (network.west);
+\draw[secondary] (gdc.west) -- ++(-.34,0) |- (extensions.west);
+\draw[secondary] (toil.east) -- ++(.16,0) |- (surv.east);
+\draw[secondary] (toil.east) -- ++(.34,0) |- (tme.east);
 \end{tikzpicture}
-\caption{\textbf{Overview of the analysis pipeline.} Arrows show the direction of data flow; numbers refer to Table~\ref{tab:pipeline}. Steps 7 and 8 use the scores from step 3 and are exploratory. The gene panel (input~4) is used in steps 2 and 3 and in all external comparisons.}\label{fig:pipeline}
+\caption{\textbf{Which data and comparators answer each study question?} To estimate tumor-associated changes within patients, track \textbf{A} uses matched GDC STAR counts for paired gene-level models and rank-score analyses. Its sensitivity branches ask whether the paired score shift persists at higher estimated purity and whether the pattern of family-level RNA coexpression changes across tissues. To assess how conclusions depend on the reference, track \textbf{B} uses harmonized Toil expression. Full tumor and adjacent contrasts against GTEx are distinct from the barcode-linked bridge, which holds the tumors fixed and changes the comparator. Toil tumor profiles also supply the exploratory survival and marker analyses; only survival uses TCGA-CDR outcomes. The gene-level modularity and multivariate rank-profile extensions (HSP13/HSP14) reuse eligible GDC pairs rather than the inferred HSP11 edges. Solid arrows indicate the main analysis or sensitivity paths; dashed arrows and boxes indicate exploratory branches, not independent replication. Steps and outputs are keyed to Table~\ref{tab:pipeline}.}\label{fig:pipeline}
 \end{figure}
 
 {\small
@@ -642,6 +633,8 @@ Figure~\ref{fig:pipeline} shows the order of the analysis, and Table~\ref{tab:pi
 6 & Do chaperone families rise and fall together across patients? We measure how tightly each pair of families moves together in tumors and in normal tissue. & Family scores recomputed from verified STAR files; Spearman across patients per tissue group; 8 nodes, 28 edges; Fisher-$z$ difference per edge, cohorts weighted equally; 3,999 patient-paired bootstrap replicates; leave-one-cohort-out; edge-threshold and purity-residualized sensitivity. & $-0.061$ (95\% CI $-0.108$ to $-0.013$) \\
 7 & A first look at whether the score relates to how long patients live. It is not a clinical test. & TCGA-CDR overall survival, ten-year censoring; continuous HSP score per SD in Cox models ($\geq$20 events), adjusted for age, sex, and stage where available; Schoenfeld PH tests; REML with Knapp--Hartung pooling; five-year RMST, high vs low; time-split Cox. & Exploratory HR 1.10 per SD (1.01--1.21); 7 of 9 omission intervals include 1 \\
 8 & A first look at whether the score relates to immune, stromal, or pathway marker levels. & ssGSEA (GSVA) on working marker sets in THCA, LIHC, LUAD; Spearman with and without CPE residualization; Fisher-$z$ pooling with REML and Knapp--Hartung; BH within model. & No pooled correlation passed correction \\
+9 & Ask whether strong positive RNA correlations form more or less modular groups. & HSP13: Louvain modularity on the strongest positive gene correlations; paired bootstrap and within-pair label permutations; purity sensitivity. & Appendix~\ref{app:hsp1314} \\
+10 & Ask how much the overall RNA rank profile differs within patients. & HSP14: PCA of the combined profiles and separately of centered pair differences; patient-blocked PERMANOVA; paired bootstrap for uncertainty. & Appendix~\ref{app:hsp1314} \\
 \end{longtable}
 }
 

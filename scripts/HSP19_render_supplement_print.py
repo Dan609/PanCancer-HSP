@@ -9,6 +9,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 import pymupdf as pdf
 
@@ -80,16 +81,30 @@ for i,p in enumerate(order):
   if lu.get((p,q),{}).get('dot')=='TRUE': c.plot(j,i,'k.',ms=3.6)
 cb(f,im,[.370,.060,.35,.014],'Median paired log₂ fold change',[-2,0,2]); save(f,2)
 
-# S3: dense atlas; prioritize legible effect categories over colliding gene labels.
-f=fig(7.3,7.6); text(f,.028,.965,'Paired RNA expression across TCGA cohorts',14,weight='bold'); text(f,.029,.936,'Blue: lower in tumor   •   Red: higher in tumor   •   Rings: prioritized transcripts',9)
+# S3: five callouts per cohort, in a dedicated rail outside each data area.
+def marker_legend(f, items, loc, cols, size=8.8):
+ handles=[Line2D([],[],marker=m,linestyle='none',color=c,markerfacecolor=fill,markersize=5.5,label=l) for m,c,fill,l in items]
+ f.legend(handles=handles,loc='upper left',bbox_to_anchor=loc,frameon=False,ncol=cols,fontsize=size,handletextpad=.34,columnspacing=.8,borderaxespad=0)
+f=fig(7.5,8.1); text(f,.028,.972,'Paired RNA expression across TCGA cohorts',14,weight='bold')
+marker_legend(f,[('o',blue,blue,'Lower in tumor'),('o',red,red,'Higher in tumor'),('o','#9da6b0','#9da6b0','Does not meet both cutoffs'),('o',dark,'none','Prioritized transcript')],(.025,.949),4)
+text(f,.036,.911,'Colored dots meet both: ≥2-fold change and BH q < 0.05.',8.6)
+focus=['HSPA1A','HSPA6','HSPA5','HSP90AB1','HSPB1','HSPB6','HSPB7','DNAJB4']
 rows=tab('HSP07_T1_HSP_DE_long');
 with (root/'data/panels/panel_HSP_critical.tsv').open(newline='') as q: critical={r['symbol'] for r in csv.DictReader(q,delimiter='\t')}
 data=[r for r in rows if r['tested']=='TRUE' and np.isfinite(n(r,'q'))]; lim=max(6.15,.15+max(abs(n(r,'logFC')) for r in data))
 for i,p in enumerate(order):
- j,start,width=next((row,start,width) for row,(start,width) in enumerate([(0,4),(4,4),(8,3),(11,3),(14,3)]) if start<=i<start+width); k=i-start; a=ax(f,[.079+k*.224+(.112 if width==3 else 0),.767-j*.175,.19,.134]); a.set_title(nm(p)+(' (expl.)' if i>=15 else ''),fontsize=9.5,pad=2); a.set(xlim=(-lim,lim),ylim=(-.4,36)); a.set_xticks([-5,0,5]); a.set_yticks([0,15,30]); a.tick_params(labelbottom=j>=3,labelleft=k==0)
+ j,k=divmod(i,3); a=ax(f,[.074+k*.307,.771-j*.137,.222,.111]); a.set_title(nm(p)+(' (expl.)' if i>=15 else ''),fontsize=9.5,pad=2); a.set(xlim=(-lim,lim),ylim=(-.4,36)); a.set_xticks([-5,0,5]); a.set_yticks([0,15,30]); a.tick_params(labelbottom=j==5 or i==14,labelleft=k==0)
  for t in [-1,1]: a.axvline(t,ls=':',lw=.55,color=grey)
  a.axhline(-np.log10(.05),ls=':',lw=.6,color=grey)
  d=[r for r in data if r['project']==p]; x=np.array([n(r,'logFC') for r in d]); y=-np.log10(np.maximum(np.finfo(float).tiny,[n(r,'q') for r in d])); y=np.minimum(35,y); size=np.clip(np.array([n(r,'AveExpr') for r in d])+3,2,10); color=[{'Up':red,'Down':blue}.get(r['direction'],'#9da6b0') for r in d]; a.scatter(x,y,c=color,s=size,alpha=.79,lw=0); ring=[l for l,r in enumerate(d) if r['symbol'] in critical]; a.scatter(x[ring],y[ring],s=13,facecolors='none',edgecolors=dark,lw=.48)
+ ix={r['symbol']:k for k,r in enumerate(d)}
+ # Always include a manuscript-highlighted HSPA transcript when testable.
+ anchor=next((ix[g] for g in focus[:3] if g in ix),None)
+ pool=[ix[g] for g in focus if g in ix and ix[g]!=anchor]
+ picked=([anchor] if anchor is not None else [])+sorted(pool,key=lambda h:(d[h]['direction']=='NS',-abs(x[h]),n(d[h],'q'),d[h]['symbol']))[:4 if anchor is not None else 5]
+ assert 4<=len(picked)<=5, (p,len(picked))
+ for h,ty in zip(sorted(picked,key=lambda h:(y[h],x[h])),np.linspace(.10,.91,len(picked))):
+  a.annotate(d[h]['symbol'],xy=(x[h],y[h]),xytext=(1.06,ty),textcoords='axes fraction',ha='left',va='center',fontsize=6.55,weight='bold',annotation_clip=False,arrowprops={'arrowstyle':'-','color':'#586477','lw':.44,'shrinkA':1,'shrinkB':1.8},zorder=5)
 text(f,.523,.024,'Paired log₂ fold change (tumor − adjacent)',10,ha='center',weight='bold'); text(f,.019,.51,'−log₁₀(BH q), capped at 35',10,rotation=90,va='center',weight='bold'); save(f,3)
 
 # S4: paired presentation of the two analysis specifications, not a paired test.
@@ -138,7 +153,7 @@ for i,p in enumerate(['GBM_Cortex','GBM_BA9','THCA','LIHC']):
 text(f,.017,.039,'Rank score (vertical axis in each panel)',8.7,weight='bold'); save(f,6)
 
 # S7: preserve each gene, use common axes, report the saved sign-agreement summaries.
-f=fig(); text(f,.025,.952,'Do the same tumor samples give the same gene-effect direction?',12.5,weight='bold'); text(f,.09,.915,'Blue circles: same sign   •   Red crosses: different signs',9.5); rows=tab('HSP06_lfc_by_control'); lk={r['project']:r for r in tab('HSP06_control_concordance')}; projects=sorted(lk); xlim=max(abs(n(r,'paired_Toil')) for r in rows)*1.05; ylim=max(abs(n(r,'external_Toil')) for r in rows)*1.05
+f=fig(); text(f,.025,.952,'Do the same tumor samples give the same gene-effect direction?',12.5,weight='bold'); marker_legend(f,[('o',blue,blue,'Same sign against both references'),('x',red,'none','Opposite signs against the two references')],(.075,.928),2,9.1); rows=tab('HSP06_lfc_by_control'); lk={r['project']:r for r in tab('HSP06_control_concordance')}; projects=sorted(lk); xlim=max(abs(n(r,'paired_Toil')) for r in rows)*1.05; ylim=max(abs(n(r,'external_Toil')) for r in rows)*1.05
 for i,p in enumerate(projects):
  j,k=divmod(i,3); a=ax(f,[.104+k*.295,.719-j*.207,.245,.147]); a.set_title(f"{nm(p)}\n{100*n(lk[p],'fraction_same_sign'):.0f}% same sign",fontsize=8.4,pad=2); a.set(xlim=(-xlim,xlim),ylim=(-ylim,ylim)); a.xaxis.set_major_locator(MaxNLocator(3)); a.yaxis.set_major_locator(MaxNLocator(3)); a.tick_params(labelbottom=j>=2,labelleft=k==0)
  for fn in (a.axhline,a.axvline): fn(0,ls='--',lw=.65,color=grey)

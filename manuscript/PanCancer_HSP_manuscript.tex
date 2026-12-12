@@ -177,7 +177,8 @@ Molecular chaperones maintain protein folding and quality control across cellula
 
 The reference is a second source of uncertainty. Patient-matched adjacent tissue controls for many between-person differences but can show a distinct transcriptional state intermediate between healthy and tumor tissue \citep{Aran2017}. External tissue expands anatomic coverage, but collection, anatomy, and donor characteristics differ. Postmortem RNA degradation is an additional concern in autopsy-derived controls \citep{Sorokin2023}. Common computational processing reduces some technical variation without eliminating those differences \citep{Vivian2017,XenaToil}. Glioblastoma (GBM) illustrates the problem: available postmortem cortical regions are useful external benchmarks but are not patient- or location-matched healthy controls.
 
-The epichaperome literature adds a different question: does the organization of the chaperone system change even when its average expression does not rise? Rodina and colleagues described stable, integrated chaperome networks in cancer cell lines and tumor specimens \citep{Rodina2016}. Shevtsov's theoretical Epichaperome Matrix Theory extends this idea to a hypothetical spatially polarized transport scaffold; the author explicitly notes the absence of direct experimental validation for the proposed transport system \citep{Shevtsov2026}. Bulk RNA-seq cannot test that physical model, but it can address an explicitly weaker prediction: tumors may differ from matched adjacent tissue in how chaperone families covary across patients, even if mean transcript ranks do not increase.
+The epichaperome literature adds a different question: does the organization of the chaperone system change even when its average expression does not rise? Rodina and colleagues described stable, integrated chaperome networks in cancer cell lines and tumor specimens \citep{Rodina2016}. The Epichaperome Matrix Theory \citep{Shevtsov2026} extends this idea to a hypothetical spatially polarized transport
+scaffold; it is a theoretical proposal, and direct experimental validation of the proposed transport system is lacking. Bulk RNA-seq cannot test that physical model, but it can address an explicitly weaker prediction: tumors may differ from matched adjacent tissue in how chaperone families covary across patients, even if mean transcript ranks do not increase. Bulk RNA-seq cannot test that physical model, but it can address an explicitly weaker prediction: tumors may differ from matched adjacent tissue in how chaperone families covary across patients, even if mean transcript ranks do not increase.
 
 To distinguish expression changes from changes in coordination, we proceeded in stages. First, we asked which proteostasis scores and individual transcripts changed within patients. Next, we tested how much of the apparent tumor contrast depended on the choice of reference or on estimated purity. We then asked whether signed correlations among family scores differed between tumor and adjacent tissue on the same set of pairs. A separate exploratory supplement asks whether strong positive gene-level associations form more or less modular graphs and, independently, how multivariate rank profiles differ within patients (Appendix~\ref{app:hsp1314}). Neither question tests physical interactions. Finally, we asked whether the broad score carried prognostic information or showed associations with microenvironment markers, treating both as secondary questions.
 
@@ -357,25 +358,82 @@ Shevtsov's theory uses Poisson--Boltzmann and Nernst--Planck terms to describe a
 A test at the next level would ask whether the RNA pattern predicts a changed native-complex interaction profile in matched tissue beyond what is predicted by cell composition and total protein abundance. That requires independent spatial or cell-type-resolved RNA sampling, matched native-complex/proteomic measurements, and an orthogonal test of localization. A transport claim would additionally require direct, spatially resolved measurements of mobility or flux with perturbations that distinguish diffusion, drift, and nonspecific changes in viability or cell structure. The present data establish none of these steps.
 
 \subsection{Reference choice changes the estimand}
-The primary paired comparison asks how a tumor differs from the tissue sampled from the same patient, whereas a GTEx contrast compares tissues across both biology and source. The pilot adjacent--GTEx effects in opposite directions, and the coexistence of strong single-gene effects with weak score-level effects, show why results cannot be summarized by treating all non-tumor samples as interchangeable. Within Toil, comparing the same paired tumor cases against both references gives a descriptive decomposition: subtracting adjacent-minus-GTEx from matched-tumor-minus-GTEx recovers tumor-minus-adjacent. This arithmetic does not correct ischemia, field effects, or the proportions of subtypes or cells. Sex standardization changes only one measured dimension of the cross-source comparison. Adjacent tissue can occupy an intermediate transcriptional state rather than acting as a healthy baseline \citep{Aran2017}; comparisons with autopsy-derived tissue can additionally reflect postmortem RNA degradation and other procurement differences \citep{Sorokin2023}.
+Choosing between matched adjacent tissue and external controls changes the biological question and therefore the
+estimand. The paired design isolates tumor-associated deviations within the same patient, whereas a GTEx contrast
+also carries cross-cohort and procurement differences. In the pilot, adjacent-versus-GTEx contrasts differed in
+direction in some comparisons, and strong single-gene shifts coexisted with weak score-level effects
+\tbd{confirm against Results}; non-tumor tissues therefore cannot be treated as interchangeable baselines. Within
+Toil, the tumor-minus-GTEx contrast equals the sum of the tumor-minus-adjacent and adjacent-minus-GTEx contrasts,
+which splits the apparent tumor effect into a paired component and a reference component. This decomposition is
+arithmetic only: it does not correct for surgical ischemia, field effects, or shifts in cell-type and subtype
+proportions, and the sex standardization used in the pilot addresses a single axis of cross-source heterogeneity.
+Adjacent tissue often occupies a state intermediate between healthy and tumor tissue \citep{Aran2017}, whereas
+autopsy-derived controls carry postmortem RNA degradation and different collection protocols \citep{Sorokin2023}.
 
-The GBM result is best read as a cortical reference comparison: both regions yielded the same score directions, but the broad HSP effect differed in magnitude. Gray/white matter, glioma location and lineage composition, postmortem interval and procurement, and unrecorded differences between sites remain credible explanations for some variation. Five nonmatched adjacent controls do not establish a paired GBM contrast. Concordance across overlapping cortical references is not independent replication. No REMBRANDT, CGGA, or GLASS cases were included in these analyses; tumor-only datasets could assess within-glioma associations but cannot validate a tumor-vs-healthy contrast by themselves.
+The GBM results are therefore best read as a comparison with cortical references. Both cortical regions gave the same
+score directions, but the magnitude of the broad HSP shift differed, which may reflect gray-to-white matter ratio,
+anatomical location, glioma lineage composition, postmortem interval, and unrecorded site factors. Five unmatched
+adjacent controls cannot establish a paired GBM baseline, and agreement between overlapping GTEx cortical regions
+is not independent replication. Tumor-only cohorts such as REMBRANDT, CGGA, or GLASS can address intra-glioma
+heterogeneity but cannot validate a tumor-versus-normal contrast.
 
-\subsection{Tumor purity and secondary associations do not identify causal mechanisms}
-The sign persistence at higher CPE weakens the narrow explanation that the global paired shift depends entirely on low-purity tumors. It does not address selection of patients into the high-CPE subset, technical variation in CPE, or the cellular composition of adjacent tissue. For the TME analysis, CPE is an imperfect mixture proxy; residualizing on it does not isolate malignant or immune expression and may remove part of a biologically real association. The absence of a pooled BH discovery, common marker overlap, and the use of three pilot cohorts argue against claiming a generalized HSP--Rho or HSP--PP2A relationship.
+\subsection{Tumor purity and secondary associations do not identify mechanisms}
+In 11 of the 12 cohorts with enough high-purity pairs (consensus purity estimate, CPE, $\ge0.8$), the direction of
+the overall paired HSP contrast was retained, which argues against the narrow explanation that the global shift is
+only a consequence of low tumor purity. Subsetting by CPE does not remove selection bias, noise in purity
+estimation, or the cellular composition of the matched adjacent tissue. In the tumor microenvironment (TME)
+analyses, CPE is likewise an imperfect bulk proxy: residualizing on it neither cleanly separates malignant from
+immune transcripts nor excludes over-correction of genuine associations. With no pooled correlation passing
+Benjamini--Hochberg (BH) correction, minimal overlap among canonical markers, and only three pilot cohorts, we do
+not claim a general HSP--Rho or HSP--PP2A axis.
 
-Cox and RMST give complementary but nonidentical views of OS: they use continuous versus dichotomized predictors, have different eligibility requirements, and summarize follow-up differently. The adjusted Cox estimate was modest and fragile to cohort exclusion; the adjusted pooled RMST was inconclusive despite LIHC and LUAD signals. Molecular subtype, grade, treatment, sample selection and stage availability can all affect the estimates. The PH result in LGG warrants attention to time-dependent effects, not a universal time-varying claim. These findings do not establish clinical added value, prediction of treatment response, or a common prognostic effect for all cancers. The pooled estimates and their different cohort counts are summarized in Table~\ref{tab:meta}.
+For overall survival (OS), the Cox models and restricted mean survival time (RMST, the area under the survival curve
+up to five years) answer related but different questions: Cox used the continuous score per standard deviation
+with ten-year censoring, whereas RMST compared high and low groups at five years with its own eligibility rules.
+The adjusted pooled Cox association was modest (hazard ratio per standard deviation 1.10; 95\% CI, 1.01--1.21), and
+\tbd{state the leave-one-cancer-out result and the pooled RMST result from the Results section}. Molecular subtype,
+grade, treatment, and incomplete staging are unmeasured sources of heterogeneity, and a proportional-hazards (PH)
+violation in LGG indicates that one hazard ratio does not summarize that cohort \tbd{confirm}. These analyses do not
+establish clinical utility, prediction of therapy response, or a pan-cancer prognostic biomarker (see
+\tbd{Appendix~\ref{...} for pooled estimates and cohort counts}).
+
 
 \subsection{Limitations and validation priorities}
-This is a retrospective analysis of bulk RNA-seq. Pair availability and reporting thresholds favor cancers with sampled adjacent tissue; exclusions reduce ambiguity without guaranteeing representativeness. Different feature annotations and expression processing between GDC and Toil complicate estimates across releases. We did not explicitly adjust for ischemia, detailed histology, field effects, or tumor molecular subtype, and no cell-type deconvolution or orthogonal functional validation was performed. BH thresholds apply to their stated families only; CIs are nominal, and nondiscovery is not equivalence.
+Limitations specific to each analysis are given in Sections 4.1--4.4. Three apply to the study as a whole. First,
+this is a retrospective analysis of bulk RNA-seq in cohorts that have routinely sampled adjacent tissue, which
+reduces ambiguity at the cost of generalizability across cancers. Second, GDC and Toil use different annotations and
+quantification, so parameters are compared in direction and rank rather than in absolute values. Third, BH
+thresholds apply within their prespecified families, intervals are nominal, and non-significance is not evidence of
+equivalence.
 
-The next validation should use region- and procurement-aware controls, cell-type-resolved expression (for example, donor-level pseudobulk within cell types), and orthogonal assays that distinguish canonical HSF1 activity from cancer-associated transcription and resolve individual UPR branches. A separate survival validation should prespecify the continuous predictor, covariates and time horizon, account for treatment and molecular subtype, and evaluate added prognostic value against disease-specific clinical models.
+The data narrow the follow-up to concrete experiments, in this order:
+\begin{enumerate}
+\item Replicate the key contrasts with controls matched for anatomical region and procurement, starting with the GBM comparison.
+\item Separate composition from regulation with cell-type-resolved data, such as donor-level pseudobulk from single-cell or spatial transcriptomics, and test whether the lower \textit{HSPB6}, \textit{HSPB7}, and \textit{DNAJB4} expression follows tissue-variable chaperone programs \citep{Shemesh2021}.
+\item Distinguish canonical HSF1 activity from a cancer-specific program by orthogonal assays, and resolve the IRE1--XBP1, PERK--eIF2$\alpha$, and ATF6 branches; test whether the HSF1-response score tracks aneuploidy \citep{Donnelly2014}.
+\item Test the network result against protein-level data, such as native-complex profiling or CPTAC proteomics.
+\item Run a dedicated prognostic analysis with a prespecified continuous predictor, covariates, follow-up horizon, adjustment for molecular subtype and treatment, and a test of added value over established clinical models.
+\end{enumerate}
 
 \section{Conclusions}
-The main result is a selective shift in transcript coexpression: the mean signed correlation across chaperone families was lower in the paired cohort set, yet HSP70-family associations with HSP90 and mitochondrial chaperonins became more positive while several small-HSP edges weakened. At the same time, ER/UPR transcript ranks generally rose, canonical HSF1-response ranks generally fell, and broad HSP ranks moved in either direction. External controls expanded coverage, especially for GBM, but changed the comparison and cannot validate the paired network. These results nominate specific tissue and family contrasts for follow-up; they do not establish epichaperome assembly, electrostatic transport, or a prognostic biomarker.
+In paired TCGA cohorts, tumors differed from adjacent tissue in a selective, pathway-specific way and not through a
+uniform stress response. ER/UPR ranks were higher in 14 of 15 cohorts, canonical HSF1-response ranks were lower in
+12, and broad HSP scores shifted in both directions. Mean signed cross-family correlation was modestly lower in
+tumors, with HSPA--HSPC and HSPA--HSPD/HSPE associations stronger; the pooled interval included zero after omitting
+COAD. External GTEx controls extended coverage, particularly for GBM, but changed the estimand and cannot replace
+paired validation. These analyses prioritize tissue- and family-level contrasts for targeted follow-up; they provide
+no direct evidence of HSF1 activity, epichaperome assembly, transport, or clinical prognostication.
 
 \section*{Data and code availability}
-Source RNA-seq and annotations are distributed by the GDC and UCSC Xena; clinical outcome data were obtained from TCGA-CDR. A separate archive containing analysis code, aggregate result tables, annotation files, and a SHA-256 file manifest has been prepared and checked for participant and sample barcodes and source-file UUIDs. No participant-level exports, raw expression inputs, or version-control history are included. The archive has not been publicly deposited and has no DOI. Appendix~\ref{app:data} identifies project-relative locations for the companion outputs; a full rerun requires source inputs obtained separately.
+All analyses use public data: TCGA RNA-sequencing data from the GDC Data Portal (STAR gene counts), the UCSC Xena
+Toil recompute of TCGA and GTEx, and the TCGA Pan-Cancer Clinical Data Resource, with the accession and version
+details given in the Methods. The gene panel, analysis scripts, configuration, and result tables are available at
+\url{https://github.com/Dan609/PanCancer-HSP}. The version used for this manuscript is archived at
+\tbd{Zenodo DOI} (release \tbd{tag}, commit \tbd{hash}). Running the scripts in the documented order
+\tbd{state entry point, e.g.\ \texttt{setup\_project.R}, then the numbered scripts in \texttt{scripts/}} on the public
+inputs regenerates the reported tables and figures \tbd{confirm after a clean test run}. Software versions are
+recorded in \tbd{\texttt{renv.lock} or session-info file}. The code is released under the MIT license.
+
 \section*{Declarations}
 \textbf{Ethics:} Secondary analysis of consortium data; institutional determination and permitted statements to be confirmed before submission. \textbf{Related work:} D. Bobkov coauthored the cited membrane Hsp70 and glioblastoma studies \citep{Shevtsov2024,Likhomanova2025}. M. Shevtsov authored the theory that motivated the secondary transcript-network analysis \citep{Shevtsov2026}. \textbf{Competing interests, author contributions, funding, and acknowledgments:} To be confirmed by the authors.
 

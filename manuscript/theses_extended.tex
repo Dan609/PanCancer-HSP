@@ -34,7 +34,7 @@
 \newcommand{\safefig}[2]{%
  \tryinc{data/#1.pdf}{#2}{\tryinc{../docs/#1.pdf}{#2}{\tryinc{docs/#1.pdf}{#2}{%
  \tryinc{data/#1.png}{#2}{\tryinc{../docs/#1.png}{#2}{\tryinc{docs/#1.png}{#2}{%
- \fbox{\parbox{.88\linewidth}{\centering\small\vspace{2em}\FILL{Добавьте рисунок:}\par\texttt{data/\detokenize{#1}.pdf} (или в \texttt{docs/})\vspace{2em}}}}}}}}}}}
+ \fbox{\parbox{.88\linewidth}{\centering\small\vspace{2em}\FILL{Добавьте рисунок:}\par\texttt{data/\detokenize{#1}.pdf} (или в \texttt{docs/})\vspace{2em}}}}}}}}}}
 \newcommand{\blockrow}[2]{\midrule\multicolumn{#1}{@{}l}{\textbf{#2}}\\\midrule}
 \newcommand{\gl}[2]{\textbf{#1} & #2\\}
 \lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,commentstyle=\color{green!40!black},keywordstyle=\color{blue!70!black},numbers=left,numberstyle=\tiny,columns=fullflexible,keepspaces=true,showstringspaces=false,language=R}

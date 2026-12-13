@@ -1162,8 +1162,10 @@ Last updated 2026-12-12.
 - [ ] Remove or pseudonymize TCGA barcodes in tables intended for public release
 - [ ] Public release (tag and archived DOI) and final data-availability statement
 
-## Citation, license, contact
+## Citation, contact
 
-Citation details will be added on acceptance. A license has not yet been selected and will be added before the public release.
+- Zhao Z, Zhang KN, Wang Q, et al. Chinese Glioma Genome Atlas (CGGA): a comprehensive resource with functional genomic data from Chinese glioma patients. Genomics Proteomics Bioinformatics. 2021;19(1):1-12. doi:10.1016/j.gpb.2020.10.005
+- Zhang K, Liu X, Li G, et al. Clinical management and survival outcomes of patients with different molecular subtypes of diffuse gliomas in China (2011-2017): a multicenter retrospective study from CGGA. Cancer Biol Med. 2022;19(10):1460-1476.
+- Tang JH, Fan WH, Ruan YY, et al. Protein-based classification reveals an immune-hot subtype in IDH mutant astrocytoma with worse prognosis. Cancer Cell. 2025.
 
 Maintainer: Dan Bobkov ([@Dan609](https://github.com/Dan609)).

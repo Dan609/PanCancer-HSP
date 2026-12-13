@@ -259,7 +259,7 @@ For each condition $a\in\{T,A\}$ and each pair of families $f<g$ (28 edges for 8
 
 $$
 \Delta z_{fg}=z^{(T)}_{fg}-z^{(A)}_{fg},\qquad
-\Delta C=\binom{F}{2}^{-1}\sum_{f<g}\Delta z_{fg}.
+\Delta C=\frac{1}{\binom{F}{2}}\sum_{f<g}\Delta z_{fg}.
 $$
 
 Uncertainty is estimated by a patient-paired bootstrap that resamples patients with both specimens jointly, so that pairing is preserved. Cohort results are combined with equal cohort weights, and sensitivity analyses include omission of single cohorts and residualization on CPE rank. This network describes coordination of transcript abundance across patients. It is not a physical interaction network and does not measure epichaperome assembly.
@@ -371,7 +371,7 @@ The heterogeneity test is $Q\sim\chi^2_{K-1}$ (with $K=2$ it has little power); 
 **Coordination (E3).** Within tumors, the Spearman correlation between family scores is computed for each of the 28 family pairs and Fisher-transformed; the mean over pairs is
 
 $$
-\bar z=\binom{F}{2}^{-1}\sum_{f<g}\tanh^{-1}\rho_{fg},\qquad F=8,
+\bar z=\frac{1}{\binom{F}{2}}\sum_{f<g}\tanh^{-1}\rho_{fg},\qquad F=8,
 $$
 
 with a bootstrap over patients (1,000 resamples). Agreement with TCGA is the Spearman correlation between the 28 CGGA pair correlations and the mean TCGA tumor correlation of the same pairs; because pairs share families, this is a descriptive agreement and not a formal test. The tumor-minus-adjacent difference reported for TCGA cannot be estimated in CGGA.

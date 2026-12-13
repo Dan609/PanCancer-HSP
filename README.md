@@ -22,19 +22,20 @@ Official code and analysis repository for the manuscript *"Chaperone transcripti
 ## Table of contents
 
 1. [Mission](#mission)
-2. [Research questions](#research-questions)
-3. [Headline results](#headline-results)
-4. [Study design](#study-design)
-5. [Mathematics](#mathematics)
-6. [External consistency check in glioma (CGGA)](#external-consistency-check-in-glioma-cgga)
-7. [Technology stack](#technology-stack)
-8. [Repository structure](#repository-structure)
-9. [Scripts](#scripts)
-10. [Quick start](#quick-start)
-11. [Data provenance and availability](#data-provenance-and-availability)
-12. [Interpretation limits](#interpretation-limits)
-13. [Status and roadmap](#status-and-roadmap)
-14. [Citation, license, contact](#citation-license-contact)
+2. [Biological background](#biological-background)
+3. [Research questions](#research-questions)
+4. [Headline results](#headline-results)
+5. [Study design](#study-design)
+6. [Mathematics](#mathematics)
+7. [External consistency check in glioma (CGGA)](#external-consistency-check-in-glioma-cgga)
+8. [Technology stack](#technology-stack)
+9. [Repository structure](#repository-structure)
+10. [Scripts](#scripts)
+11. [Quick start](#quick-start)
+12. [Data provenance and availability](#data-provenance-and-availability)
+13. [Interpretation limits](#interpretation-limits)
+14. [Status and roadmap](#status-and-roadmap)
+15. [Citation, license, contact](#citation-license-contact)
 
 ---
 
@@ -51,6 +52,18 @@ The mission of PanCancer-HSP is to provide:
 - **Honest scope**: bulk RNA-seq contrasts are reported as transcriptional contrasts, not as evidence of HSF1 activity, specific UPR-branch activation, epichaperome assembly, or malignant-cell origin of the signal.
 
 This repository is the official companion of the article and is organized so that a reviewer can re-run, audit and extend each analysis step.
+
+## Biological background
+
+Heat-shock proteins (HSPs) are ATP-dependent molecular chaperones that assist the folding, translocation, stabilization, and degradation of client proteins under both homeostatic and stress conditions. In vertebrates, the cytosolic and organellar chaperome is organized into eight major families: **HSPA** (Hsp70 ATPases), **HSPB** (small HSPs and α-crystallins), **HSPC** (Hsp90 paralogs), **HSPD/HSPE** (mitochondrial Hsp60/Hsp10 complex), **HSPH** (Hsp110 nucleotide-exchange factors), **DNAJ** (Hsp40 J-domain co-chaperones), **CCT** (cytosolic TRiC/CCT chaperonin), and a structurally diverse **co-chaperone** class. These families act in coordinated cycles rather than independently, so coordination patterns across families carry information beyond mean expression levels.
+
+The **HSF1-response score** in this project is derived from the Reactome "HSF1-dependent transcription" gene set augmented by HSPB1, capturing the canonical output of HSF1 trimer binding to heat shock elements (HSEs) in target gene promoters. Under acute proteotoxic stress, HSF1 undergoes multi-step activation (hyper-phosphorylation, trimerization, nuclear translocation) and drives rapid induction of HSPA, HSPC and HSPB genes. In tumors, however, HSF1 is constitutively activated through oncogene-driven proteotoxic burden, PI3K/AKT/mTORC1 signaling, and direct phosphorylation by CDK9 and PLK1 — decoupling it from classical heat stress and from ER-luminal unfolded protein load.
+
+The **ER/UPR score** is a parallel proteostasis axis driven by three transmembrane sensors — IRE1α, PERK, and ATF6 — that survey luminal protein-folding load and activate partly non-overlapping transcriptional programs (XBP1-splicing branch, eIF2α/ATF4 branch, and ATF6 cleavage branch, respectively). It shares no sensor or proximal effector with the cytosolic HSF1 axis. The score here is based on the MSigDB Hallmark Unfolded Protein Response gene set (113 genes), integrating all three branches.
+
+The empirical decoupling of these three axes in tumors (documented across cohorts in Section [Headline results](#headline-results)) motivates measuring them separately rather than merging them into a single "proteostatic stress index". The **epichaperome** — a tumor-specific higher-order assembly of Hsp90, Hsp70, and co-chaperones that forms a biochemically distinct, hyperstable network — is a property of assembled protein complexes; it cannot be inferred from bulk transcript abundance alone, and this repository makes no claims about its presence or absence.
+
+A further biological complication concerns the control tissue. TCGA adjacent tissue is not healthy parenchyma: it is typically resected within the same surgical specimen, may contain field-cancerization clonal alterations, and always accumulates ischemia-induced gene expression changes from warm ischemia time. GTEx donors are healthy volunteers processed under independent protocols with pre-analytical conditions systematically different from TCGA. These differences motivate reference-aware analysis and explicit reporting of which conclusions hold under each control.
 
 ## Research questions
 
@@ -135,6 +148,8 @@ $$
 
 with nominal $95\%$ intervals $\hat\beta_g\pm t_{d_0+d_g,\,0.975}\,\tilde s_g\sqrt{v_g}$. The panel is extracted after fitting the full filtered transcriptome, and untested rows are retained as untested.
 
+*Rationale for paired design.* Patient fixed effects absorb the full set of within-patient confounders that are shared by both specimens: germline regulatory variants, constitutional methylation, environmental exposures, age at surgery, and pre-analytical factors (warm ischemia time, cryopreservation batch) that are pair-specific. This eliminates the dominant source of between-sample variation in TCGA and is the principal advantage of this design over unpaired tumor-vs-control comparisons. Robust empirical Bayes moderation is used because paired blocking leaves few residual degrees of freedom per gene in small cohorts; it borrows information across genes to stabilize variance estimates without requiring distributional homogeneity of effect sizes.
+
 ### 3. Within-sample rank scores
 
 For each cohort a single filtered protein-coding universe of $m$ genes is fixed and shared by tumor and adjacent samples. In sample $s$, let $r_{gs}\in[1,m]$ be the (average-ties) rank of the normalized expression of gene $g$. The centered fractional rank is
@@ -156,6 +171,10 @@ S^{\mathrm{HSP}}_s=\frac1F\sum_{f=1}^{F}S_{f,s},\qquad w_g=\frac{1}{F\,N_f}.
 $$
 
 The **HSF1-response score** averages a ten-gene curated set (Reactome HSF1-dependent transcription plus an explicit HSPB1 addition). The **ER/UPR score** averages the expressed and mappable genes of the 113-gene MSigDB Hallmark Unfolded Protein Response set.
+
+*Rationale for rank transformation.* Centered fractional ranks are invariant to the choice of count normalization method and to outlier expression values, do not require distributional assumptions within a sample, and yield a score whose unit (percentile relative to the full protein-coding universe) is interpretable across cohorts without scale calibration. The fixed protein-coding universe shared by tumor and adjacent samples within each cohort ensures that the rank of a gene reflects its position among a consistent reference set rather than a fluctuating gene-filter.
+
+*Rationale for family-balanced HSP weighting.* An unweighted mean of panel-gene ranks would give the DNAJ family (48 genes, ~44 % of the 108-gene panel) more than four times the weight of the 8-gene HSPH family. Equal family weights give each evolutionary chaperone class the same contribution regardless of genomic family size, so the aggregate reflects the coordinated chaperome rather than its most gene-rich member.
 
 *Interpretation.* A score difference of $0.01$ equals one percentile point of mean rank relative to the rest of the sample's universe. Scores are relative and compositional: a lower rank can reflect other transcripts moving up. They are not fold changes, and score levels are never pooled across tissues because $m$ is cohort-specific.
 
@@ -200,6 +219,8 @@ $$
 
 with Welch-Satterthwaite intervals. BH is applied separately to genes and scores, and separately to the pilot (12 tests) and extension (66 tests) families. Shared TCGA tumors and GTEx donors make several contrasts statistically dependent.
 
+*Rationale for bridge decomposition.* The additive decomposition separates the question "do tumors differ from GTEx?" into two interpretable components: how much of the contrast is driven by the tumor being elevated above the GTEx baseline, and how much by the adjacent tissue being depressed below it. The latter is a marker of field effects, ischemia, and immune composition in the adjacent specimen, and can attenuate or even reverse a paired tumor-vs-adjacent comparison. Reporting both terms makes the reference dependence of conclusions explicit. The decomposition is purely descriptive (it does not adjust for the confounders) but quantifies the direction and approximate magnitude of reference-choice sensitivity.
+
 ### 6. Purity sensitivity
 
 With the consensus purity estimate $\mathrm{CPE}_i$ of the tumor specimen, the high-purity paired shift is
@@ -220,6 +241,8 @@ $$
 $$
 
 Uncertainty is estimated by a patient-paired bootstrap that resamples patients with both specimens jointly, so that pairing is preserved. Cohort results are combined with equal cohort weights, and sensitivity analyses include omission of single cohorts and residualization on CPE rank. This network describes coordination of transcript abundance across patients. It is not a physical interaction network and does not measure epichaperome assembly.
+
+*Rationale for family-level (not gene-level) coordination.* Gene-level pairwise correlation matrices are high-dimensional (108 × 107/2 = 5,778 edges) and require regularization that itself introduces assumptions. Family-level scores collapse within-family correlations into a single coordinate, reducing the edge count to 28 and making the tumor-minus-adjacent shift in each edge directly interpretable in terms of biological relationships between chaperone families. The Fisher *z* transformation stabilizes the variance of Spearman correlations for bootstrap aggregation across cohorts.
 
 ### 8. Survival and meta-analysis
 
@@ -253,6 +276,8 @@ where "high" is strictly above the cohort median. Cox models are also fitted sep
 ### 9. Multiplicity families
 
 Every reported FDR statement names its BH family. The primary gene-level family is all tested panel gene-cohort combinations of primary cohorts. The primary score family is the 45 score-cohort tests. External pilot (12) and extension (66) score families, bridge tests, purity tests, survival, RMST and microenvironment models are corrected separately. Exploratory cohorts do not enter primary families.
+
+*Rationale for separated families.* Lumping gene-level and score-level tests into one family would inflate the effective number of tests and reduce power for each sub-question disproportionately to the actual inferential dependency. Because score tests are functions of the same underlying gene ranks they are not independent of gene-level tests, but their operating characteristics differ (score tests aggregate, gene tests are individual), so they form a natural separate family. The CGGA consistency check (Section [External consistency check in glioma (CGGA)](#external-consistency-check-in-glioma-cgga)) is not a confirmatory replication and is therefore not included in any TCGA BH family.
 
 ### 10. Gene-level coexpression topology and ordination (HSP13, HSP14; pilot)
 
@@ -340,7 +365,7 @@ Rscript --vanilla scripts/HSP25_cgga_vs_tcga.R               # requires committe
 python3 scripts/HSP26_render_cgga_figure_S9.py               # supplementary figure; reads saved tables only
 ```
 
-Outputs: `results/cgga/*.tsv`, `manuscript/tables/cgga_vs_tcga_concordance.tsv` (one row per CGGA estimate x comparator), `manuscript/tables/FigureS9_source_data.tsv`, `manuscript/data/FigureS9_CGGA.pdf`.
+Outputs: `results/cgga/*.tsv`, `manuscript/tables/cgga_provenance.tsv`, `manuscript/tables/cgga_vs_tcga_concordance.tsv` (one row per CGGA estimate × comparator), `manuscript/tables/FigureS9_source_data.tsv`, `manuscript/data/FigureS9_CGGA.pdf`, `manuscript/tables/FigureS11_CGGA_source_data.tsv`, `manuscript/data/FigureS11_CGGA.pdf`.
 
 
 
@@ -362,7 +387,7 @@ Outputs: `results/cgga/*.tsv`, `manuscript/tables/cgga_vs_tcga_concordance.tsv` 
 
 ```
 # File tree of PanCancer-HSP
-# Generated: 2026-12-12 19:35
+# Generated: 2026-12-13
 
 PanCancer-HSP/
 ├── data/
@@ -422,6 +447,8 @@ PanCancer-HSP/
 │   │   ├── Figure5_compact.pdf  (76.2 KB)
 │   │   ├── FigureS1_print.pdf  (103.3 KB)
 │   │   ├── FigureS10_tme_print.pdf  (53.0 KB)
+│   │   ├── FigureS11_CGGA.pdf  (63.7 KB)
+│   │   ├── FigureS11_CGGA.png  (315.9 KB)
 │   │   ├── FigureS2_print.pdf  (72.9 KB)
 │   │   ├── FigureS3_print.pdf  (348.4 KB)
 │   │   ├── FigureS4_print.pdf  (40.3 KB)
@@ -430,6 +457,8 @@ PanCancer-HSP/
 │   │   ├── FigureS7_print.pdf  (59.7 KB)
 │   │   ├── FigureS8_survival_compact.pdf  (58.9 KB)
 │   │   ├── FigureS9_print.pdf  (153.7 KB)
+│   │   ├── FigureS9_CGGA.pdf  (50.0 KB)
+│   │   ├── FigureS9_CGGA.png  (368.4 KB)
 │   │   ├── HSP05_families.pdf  (23.8 KB)
 │   │   ├── HSP05_score.pdf  (20.9 KB)
 │   │   ├── HSP06_control_scatter.pdf  (57.3 KB)
@@ -541,6 +570,7 @@ PanCancer-HSP/
 │   │   └── references.bib  (7.5 KB)
 │   ├── submission/
 │   │   ├── .gitkeep  (0.0 B)
+│   │   ├── CGGA_SAP.md  (13.0 KB)
 │   │   ├── CHANGELOG.md  (3.2 KB)
 │   │   ├── FIGURES_PLAN.md  (1.6 KB)
 │   │   ├── OPEN_ITEMS.md  (6.4 KB)
@@ -626,6 +656,10 @@ PanCancer-HSP/
 │   │   ├── HSP11_threshold_components.tsv  (5.0 KB)
 │   │   ├── HSP12_selected_transcripts.tsv  (16.5 KB)
 │   │   ├── README.md  (3.1 KB)
+│   │   ├── cgga_provenance.tsv  (3.7 KB)
+│   │   ├── cgga_vs_tcga_concordance.tsv  (19.5 KB)
+│   │   ├── FigureS9_source_data.tsv  (11.2 KB)
+│   │   ├── FigureS11_CGGA_source_data.tsv  (11.7 KB)
 │   │   ├── toil_hsp_gene_contrasts.tsv  (717.0 KB)
 │   │   ├── toil_hsp_provenance.txt  (16.2 KB)
 │   │   ├── toil_hsp_qc.tsv  (1.5 KB)
@@ -643,7 +677,14 @@ PanCancer-HSP/
 │   ├── PanCancer_HSP_manuscript.out  (8.0 KB)
 │   ├── PanCancer_HSP_manuscript.pdf  (2.1 MB)
 │   ├── PanCancer_HSP_manuscript.synctex.gz  (459.2 KB)
-│   └── PanCancer_HSP_manuscript.tex  (89.8 KB)
+│   ├── PanCancer_HSP_manuscript.tex  (89.8 KB)
+│   ├── PanCancer_HSP_manuscript_CGGA.pdf  (2.3 MB)
+│   ├── PanCancer_HSP_manuscript_CGGA.tex  (112.3 KB)
+│   ├── combined.pdf
+│   ├── combined.tex  (3.7 KB)
+│   ├── theses_extended.pdf
+│   ├── theses_extended.tex  (108.3 KB)
+│   └── theses_extended_CGGA_S11.pdf
 ├── reports/
 │   └── .gitkeep  (0.0 B)
 ├── results/
@@ -1085,7 +1126,15 @@ PanCancer-HSP/
 │   ├── HSP17_render_supplement_survival.py  (5.2 KB)
 │   ├── HSP18_render_supplement_tme.py  (4.2 KB)
 │   ├── HSP19_render_supplement_print.py  (18.0 KB)
-│   └── HSP20_project_tree.R  (5.6 KB)
+│   ├── HSP20_project_tree.R  (5.6 KB)
+│   ├── HSP21_cgga_download.R  (8.2 KB)
+│   ├── HSP22_cgga_harmonize_scores.R  (6.4 KB)
+│   ├── HSP23_cgga_contrasts_survival.R  (11.7 KB)
+│   ├── HSP24_cgga_proteome_link.R  (7.3 KB)
+│   ├── HSP25_cgga_vs_tcga.r  (5.1 KB)
+│   ├── HSP26_render_cgga_figure_S9.py  (9.8 KB)
+│   ├── HSP26_render_cgga_figure_S11.py  (10.5 KB)
+│   └── HSP29_render_graphical_abstract.py  (7.2 KB)
 ├── .gitignore  (620.0 B)
 ├── 00_config.R  (788.0 B)
 ├── LICENSE  (1.0 KB)
@@ -1114,6 +1163,14 @@ PanCancer-HSP/
 | `HSP11_chaperome_network.R` | Paired family-level coordination network | done, 614 pairs |
 | `HSP12_manuscript_assets.py` | Manuscript figure/table assembly | done |
 | `HSP13`, `HSP14` (gene-level coexpression topology, PCA) | Exploratory supplement; [reproduction](docs/reproduce_hsp_pipeline.md#разведочные-hsp13hsp14), [full-run plan](docs/methods/hsp13_14_full_protocol.md) | Pilot completed (BRCA, KIRC, LUAD); full run completed (12 cohorts, 614 pairs; 999 resamples per applicable branch) |
+| `HSP21_cgga_download.R` | CGGA RNA-seq download, QC and paired manifest | done |
+| `HSP22_cgga_harmonize_scores.R` | Harmonize CGGA gene universe with TCGA panel; compute rank scores | done |
+| `HSP23_cgga_contrasts_survival.R` | CGGA E1–E3: Hodges-Lehmann contrasts, Cox survival (IDH/grade strata) | done |
+| `HSP24_cgga_proteome_link.R` | CGGA E4: RNA–protein–phospho descriptive link (CCell_4083) | done |
+| `HSP25_cgga_vs_tcga.r` | CGGA vs TCGA sign-concordance table (requires committed CGGA_SAP.md) | done |
+| `HSP26_render_cgga_figure_S9.py` | Render supplementary figure S9 (CGGA score/coordination overview) | done |
+| `HSP26_render_cgga_figure_S11.py` | Render supplementary figure S11 (CGGA concordance with TCGA) | done |
+| `HSP29_render_graphical_abstract.py` | Graphical abstract figure | done |
 
 ## Quick start
 
@@ -1149,7 +1206,7 @@ Raw STAR counts are not tracked in this repository. Some derived tables in the p
 
 ## Status and roadmap
 
-Last updated 2026-12-12.
+Last updated 2026-12-13.
 
 - [x] Panel v0.1 and paired TCGA analysis (15 primary and 2 exploratory cohorts)
 - [x] Toil/GTEx pilot and extension (12 references, including GBM Cortex and BA9)
@@ -1157,7 +1214,7 @@ Last updated 2026-12-12.
 - [x] Three-cohort exploratory topology and PCA pilot (`HSP13`, `HSP14`) with CPE sensitivity
 - [x] Full 12-cohort exploratory run and supplementary reporting ([HSP13/HSP14 methods](docs/methods/hsp13_14_full_protocol.md); outputs in `results/HSP13_full/` and `results/HSP14_full/`)
 - [ ] Verification of manuscript references and GTEx release used by the Toil snapshot
-- [x] Non-confirmatory CGGA consistency check ([analysis plan](manuscript/submission/CGGA_SAP.md); [figure](manuscript/data/FigureS11_CGGA.pdf); [source data](manuscript/tables/FigureS11_CGGA_source_data.tsv); [renderer](scripts/HSP26_render_cgga_figure_S11.py))
+- [x] Non-confirmatory CGGA consistency check ([analysis plan](manuscript/submission/CGGA_SAP.md); [Fig. S9](manuscript/data/FigureS9_CGGA.pdf) · [source data](manuscript/tables/FigureS9_source_data.tsv) · [renderer](scripts/HSP26_render_cgga_figure_S9.py); [Fig. S11](manuscript/data/FigureS11_CGGA.pdf) · [source data](manuscript/tables/FigureS11_CGGA_source_data.tsv) · [renderer](scripts/HSP26_render_cgga_figure_S11.py))
 - [ ] Independent glioma studies with suitable comparators and cell-type-resolved follow-up
 - [ ] Remove or pseudonymize TCGA barcodes in tables intended for public release
 - [ ] Public release (tag and archived DOI) and final data-availability statement

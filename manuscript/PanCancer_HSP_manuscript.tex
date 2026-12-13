@@ -750,7 +750,16 @@ here.
 \draw[fill=red!7,draw=red!35!gray] (11.0,-15.81) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {limits};
 \draw[fill=white,draw=black!45,dash pattern=on 2.2pt off 1.6pt] (12.4,-15.81) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {exploratory};
 \end{tikzpicture}
-\caption{Overview of the analysis pipeline: data $\to$ preparation $\to$ models and scores $\to$ analyses $\to$ results $\to$ external check. Colors mark stages; dashed borders mark exploratory analyses (survival and microenvironment) and the external check in two CGGA glioma cohorts, which neither confirms nor contradicts the TCGA results . Identifiers (A04, B09--B14, HSP06--HSP12, HSP21--HSP26) are script names in the project repository. The gene-level exploratory extensions (HSP13, HSP14) are described in Appendix~C and are not drawn here.}\label{fig:s_pipeline_scheme}
+\caption{Overview of the analysis pipeline.
+Rows 1--5 show the primary TCGA/GTEx analysis: data $\to$ preparation $\to$ models and scores $\to$ analyses $\to$ results.
+Row 6 shows the external consistency check in two CGGA glioma cohorts (mRNAseq\_693 and mRNAseq\_325), read from left to right:
+CGGA data, harmonization to the panel, scores and models, the RNA--protein link in a 35-sample multi-omic set, and the comparison
+with the TCGA/Toil results for the four prespecified endpoints (E1--E4); it neither confirms nor contradicts the TCGA results.
+Row 7 lists the outputs and the limits of interpretation of bulk RNA-seq.
+Colors mark stages; dashed borders mark exploratory analyses (survival and microenvironment) and the CGGA check, whose plan
+was written before any CGGA association or contrast estimate was generated (\texttt{CGGA\_SAP.md}, initial commit b95fea9).
+Identifiers (A04, B09--B14, HSP06--HSP12, HSP21--HSP26) are script names in the project repository.
+The gene-level exploratory extensions (HSP13, HSP14) are described in Appendix~C and are not drawn here.}\label{fig:s_pipeline_scheme}
 \end{figure}
 % ===== end of block =====
 

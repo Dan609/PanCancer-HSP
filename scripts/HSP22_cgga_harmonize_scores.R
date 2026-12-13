@@ -49,7 +49,7 @@ score_batch <- function(batch) {
   idx <- lapply(fam, function(s) na.omit(match(s, rownames(rr))))
   hs <- na.omit(match(panel$symbol[panel$hsf1_target == "reactome_curated"], rownames(rr)))
   ui <- na.omit(match(upr_sym, rownames(rr)))
-  stopifnot(all(lengths(idx) >= ceiling(.5 * lengths(fam))), length(hs) >= 8L, length(ui) >= ceiling(.7 * length(upr_sym)))
+  stopifnot(all(lengths(idx) >= ceiling(.5 * lengths(fam))), length(hs) >= ceiling(.7 * sum(panel$hsf1_target == "reactome_curated")), length(ui) >= ceiling(.7 * length(upr_sym)))
   ff <- vapply(idx, function(j) colMeans(rr[j, , drop = FALSE]), numeric(ncol(rr)))
   sc <- data.table(cohort = batch, sample_id = colnames(rr), HSP_family_balanced = rowMeans(ff),
                    HSF1_curated = colMeans(rr[hs, , drop = FALSE]), ER_UPR_Hallmark = colMeans(rr[ui, , drop = FALSE]))

@@ -74,4 +74,5 @@ Note on E3: the manuscript metric is a tumor-minus-adjacent difference, which CG
 
 | Date | Deviation | Reason | Effect on interpretation |
 |---|---|---|---|
-| | | | |
+| 2026-12-13 | HSF1-curated minimum threshold changed from `>= 8` (§3) to `>= ceiling(.7 * total)` = 7/10 in `HSP22_cgga_harmonize_scores.R` | `HSPA1A`, `HSPA1B`, `HSPA1L` did not pass `filterByExpr` in mRNAseq_325 (n=321 tumors + 20 controls); these stress-inducible isoforms are lowly expressed at baseline. 7/10 = 70%, consistent with the UPR threshold already in §3. | mRNAseq_325 is included in E2–E3; HSF1_curated score for 325 is based on 7 genes instead of 8–10. Direction of effect and interval consistency remain valid; absolute score magnitude is not compared across cohorts. |
+| 2026-12-13 | `metafor::rma()` called with explicit local variable assignment (`yi <- logHR`) in `HSP23` to resolve data.table j-expression scoping | metafor could not resolve column name `logHR` from data.table group environment | No analytic change; identical estimates. |

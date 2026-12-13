@@ -39,7 +39,8 @@ cox <- rbindlist(lapply(unique(tum$cohort), function(co) rbindlist(lapply(c("all
   data.table(cohort = co, subset = sub, score = s, n = nrow(d), events = sum(d$censor), logHR = k[["coef"]], se = k[["se(coef)"]],
              HR = exp(k[["coef"]]), lo = exp(k[["coef"]] - 1.96 * k[["se(coef)"]]), hi = exp(k[["coef"]] + 1.96 * k[["se(coef)"]]), p = k[["Pr(>|z|)"]])
 }))))))
-meta <- cox[, if (.N >= 2L) { yi <- logHR; si <- se; r <- metafor::rma(yi = yi, sei = si, method = "DL")
+meta <- cox[, if (.N >= 2L) {
+  r <- do.call(metafor::rma, list(yi = as.numeric(logHR), sei = as.numeric(se), method = "DL"))
   list(k = .N, HR = exp(r$b[1]), lo = exp(r$ci.lb), hi = exp(r$ci.ub), p = r$pval, I2 = r$I2) }, by = .(subset, score)]
 # 4. Координация семейств: средний Фишер-z по 28 парам (аналог метрики рукописи, но только в опухолях)
 fams <- setdiff(names(fam), c("cohort", "sample_id"))

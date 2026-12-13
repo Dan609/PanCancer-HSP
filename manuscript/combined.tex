@@ -17,8 +17,45 @@
 \newcommand{\ThesesPDF}{theses_extended.pdf}
 \newcommand{\ConfURL}{https://70-incras.ru/}
 
-\begin{document}
+% ---------- Счётчик версий: +0.01 за каждую компиляцию ----------
+\makeatletter
+\newread\@verin
+\newwrite\@verout
+\newcount\@vernum
+\def\@verfile{\jobname.ver}
 
+% Читаем предыдущее значение (если файла нет, начинаем с 0)
+\IfFileExists{\@verfile}{%
+  \openin\@verin=\@verfile\relax
+  \read\@verin to \@verline
+  \closein\@verin
+  \@vernum=0\@verline\relax
+}{\@vernum=0}
+
+% +1 за компиляцию и запись обратно
+\advance\@vernum by 1\relax
+\immediate\openout\@verout=\@verfile\relax
+\immediate\write\@verout{\the\@vernum}
+\immediate\closeout\@verout
+
+% Формат N -> major.minor (0.01, 0.02, ..., 0.99, 1.00)
+\newcount\@vermaj
+\newcount\@vermin
+\@vermaj=\@vernum \divide\@vermaj by 100
+\@vermin=\numexpr\@vernum-\@vermaj*100\relax
+\edef\DocVersionNumber{\the\@vermaj.\ifnum\@vermin<10 0\fi\the\@vermin}
+
+% Дата в виде "13 december 2026"
+\def\@engmonth{\ifcase\month\or january\or february\or march\or april\or
+  may\or june\or july\or august\or september\or october\or november\or
+  december\fi}
+\newcommand{\DocDate}{\the\day\ \@engmonth\ \the\year}
+
+\newcommand{\DocVersion}{Document version: \DocVersionNumber\quad Date: \DocDate}
+\makeatother
+
+\begin{document}
+% \small\DocVersion
 % 1. Статья
 \includepdf[pages=-,pagecommand={}]{\ArticlePDF}
 

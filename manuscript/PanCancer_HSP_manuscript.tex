@@ -3,6 +3,41 @@
 \documentclass[11pt,letterpaper]{article}
 \ifdefined\pdfsuppresswarningpagegroup\pdfsuppresswarningpagegroup=1\fi
 \usepackage{etoolbox}
+% ---------- Version counter: +0.01 each compilation ----------
+\makeatletter
+\newread\@verin
+\newwrite\@verout
+\newcount\@vernum
+\def\@verfile{\jobname.ver}
+
+% Read previous value (if file doesn't exist, start with 0)
+\IfFileExists{\@verfile}{%
+  \openin\@verin=\@verfile\relax
+  \read\@verin to \@verline
+  \closein\@verin
+  \@vernum=0\@verline\relax
+}{\@vernum=0}
+
+% +1 each compilation and write back
+\advance\@vernum by 1\relax
+\immediate\openout\@verout=\@verfile\relax
+\immediate\write\@verout{\the\@vernum}
+\immediate\closeout\@verout
+
+% Format N -> major.minor (0.01, 0.02, ..., 0.99, 1.00)
+\newcount\@vermaj
+\newcount\@vermin
+\@vermaj=\@vernum \divide\@vermaj by 100
+\@vermin=\numexpr\@vernum-\@vermaj*100\relax
+\edef\DocVersionNumber{\the\@vermaj.\ifnum\@vermin<10 0\fi\the\@vermin}
+
+% Date
+\def\@engmonth{\ifcase\month\or january\or february\or march\or april\or
+  may\or june\or july\or august\or september\or october\or november\or
+  december\fi}
+\newcommand{\DocDate}{\the\day\ \@engmonth\ \the\year}
+\newcommand{\DocVersion}{Document version: \DocVersionNumber\quad Date: \DocDate}
+\makeatother
 \newtoggle{showfaq}\toggletrue{showfaq}
 \newtoggle{showcover}\toggletrue{showcover}
 \iftoggle{showfaq}{%
@@ -10,6 +45,22 @@
   \usepackage[russian,english]{babel}%
 }{\usepackage[T1]{fontenc}\usepackage[english]{babel}}
 \usepackage[margin=0.85in]{geometry}
+% ---------- Footer: version (left) + page number (right) ----------
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}                 % убирает предупреждение fancyhdr при 11pt
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\DocVersion}
+\fancyfoot[R]{\footnotesize\thepage}
+\fancypagestyle{plain}{%                      % первая страница после \maketitle
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyfoot[L]{\footnotesize\DocVersion}%
+  \fancyfoot[R]{\footnotesize\thepage}%
+}
 \usepackage{graphicx,booktabs,longtable,amsmath,tabularx}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[font=small,labelfont=bf]{caption}

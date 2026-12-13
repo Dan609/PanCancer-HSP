@@ -2,6 +2,42 @@
 % Compile from the manuscript folder: xelatex -halt-on-error theses_extended.tex (twice).
 % Figures are searched as data/<stem>.pdf, ../docs/<stem>.pdf, docs/<stem>.pdf (then .png); missing files give placeholders.
 \documentclass[11pt,a4paper]{article}
+% ---------- Счётчик версий: +0.01 за каждую компиляцию ----------
+\makeatletter
+\newread\@verin
+\newwrite\@verout
+\newcount\@vernum
+\def\@verfile{\jobname.ver}
+
+% Читаем предыдущее значение (если файла нет, начинаем с 0)
+\IfFileExists{\@verfile}{%
+  \openin\@verin=\@verfile\relax
+  \read\@verin to \@verline
+  \closein\@verin
+  \@vernum=0\@verline\relax
+}{\@vernum=0}
+
+% +1 за компиляцию и запись обратно
+\advance\@vernum by 1\relax
+\immediate\openout\@verout=\@verfile\relax
+\immediate\write\@verout{\the\@vernum}
+\immediate\closeout\@verout
+
+% Формат N -> major.minor (0.01, 0.02, ..., 0.99, 1.00)
+\newcount\@vermaj
+\newcount\@vermin
+\@vermaj=\@vernum \divide\@vermaj by 100
+\@vermin=\numexpr\@vernum-\@vermaj*100\relax
+\edef\DocVersionNumber{\the\@vermaj.\ifnum\@vermin<10 0\fi\the\@vermin}
+
+% Дата в виде "13 december 2026"
+\def\@engmonth{\ifcase\month\or january\or february\or march\or april\or
+  may\or june\or july\or august\or september\or october\or november\or
+  december\fi}
+\newcommand{\DocDate}{\the\day\ \@engmonth\ \the\year}
+
+\newcommand{\DocVersion}{Document version: \DocVersionNumber\quad Date: \DocDate}
+\makeatother
 \usepackage{fontspec,polyglossia,newunicodechar}
 \setmainlanguage{russian}
 \setotherlanguage{english}
@@ -38,41 +74,30 @@
 \newcommand{\blockrow}[2]{\midrule\multicolumn{#1}{@{}l}{\textbf{#2}}\\\midrule}
 \newcommand{\gl}[2]{\textbf{#1} & #2\\}
 \lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,commentstyle=\color{green!40!black},keywordstyle=\color{blue!70!black},numbers=left,numberstyle=\tiny,columns=fullflexible,keepspaces=true,showstringspaces=false,language=R}
+
+
 \newcommand{\RUtitle}{Транскрипционная координация шаперонов и ответы на протеотоксический стресс в парных опухолях человека}
 \newcommand{\ENtitle}{Transcriptional coordination of chaperones and proteotoxic stress responses in paired human tumors}
 \title{\textbf{\RUtitle}\\[4pt]\large Расширенный документ: тезисы с пояснениями, формулами, методами и рисунками}
+
+
 \author{%
-  Д.\,Е.~Бобков\textsuperscript{1},
+  Д.\,Е.~Бобков\textsuperscript{1,*}, 
   М.\,А.~Шевцов\textsuperscript{1}\\[6pt]
-  \small
-  \textsuperscript{1}\,\FILL{аффилиации}\\[3pt]
-  \FILL{автор для переписки, e-mail}%
+  \textsuperscript{1}\,ФГБУН Институт цитологии РАН, Санкт-Петербург, Россия\\[3pt]
+  \textsuperscript{*}\,bobkov@incras.ru\\[3pt]
 }
-\date{Материалы от 13.12.2026;\enspace\FILL{дата и версия подачи}}
+
+\date{\enspace\FILL{\small\DocVersion}}
+
 \begin{document}
 \maketitle
-\begin{tcolorbox}[colback=yellow!8,colframe=orange!60!black,title=Статус результатов (прочитать первым),breakable]
-\small
-\textbf{Выполнено:} парный анализ 668 пар TCGA в 15 основных когортах, три ранговых показателя, модели limma--voom, внешние сравнения с GTEx (Toil), анализ чувствительности к чистоте опухоли, парная сеть координации семейств шаперонов; выживаемость и микроокружение --- исследовательские.\par
-\textbf{Не установлено:} активность HSF1, активация отдельных ветвей UPR, сборка эпишаперомов, транспорт, причинность, клеточный источник сигнала, клиническая применимость, независимая репликация.\par
-\textbf{Открыто:} пункты M3, M5/N3, N4, N5, N6, N9 из \fn{manuscript/submission/OPEN\_ITEMS.md} (пересчёт данных автором не выполнен). Числа ниже сверены с текстом PDF рукописи (56 с.), но не пересчитывались по TSV. Перед подачей: раздел~\ref{sec:lim}.
-\end{tcolorbox}
-\begin{tcolorbox}[colback=magenta!5,colframe=magenta!55!black,title=Варианты названия (рабочий блок),breakable]
-\small
-\begin{tabularx}{\linewidth}{@{}r P{.58\linewidth} X@{}}
-\toprule № & Название & Когда подходит\\\midrule
-\textbf{2} & \textbf{\RUtitle} & \textbf{Выбран.} Ближе всего к названию рукописи; ничего не добавляет к выводам.\\
-1 & Не единая стрессовая ось: транскрипция шаперонов, ответ HSF1 и UPR в парных образцах опухолей человека & Подчёркивает расхождение трёх показателей.\\
-3 & Избирательные, а не универсальные изменения транскрипции шаперонов в опухолях: парный анализ 668 пар TCGA & Вывод и размер выборки.\\
-4 & HSP, HSF1 и ER/UPR в опухолях и прилежащей ткани: результат зависит от контрольной ткани & Роль референса.\\
-5 & Шапероны в опухолях: избирательные изменения, а не общее усиление стрессового ответа & Короткое, для стенда.\\\bottomrule
-\end{tabularx}
-\end{tcolorbox}
-\clearpage
 \begin{abstractbox}{Текст тезисов целиком (русский); разбор: раздел~\ref{sec:clauses}}\small
 \textbf{Название.} \RUtitle.
 
-\textbf{Авторы.} Бобков Д.\,Е., Шевцов М.\,А. \FILL{аффилиации}
+
+
+% \textbf{Авторы.} Бобков Д.\,Е., Шевцов М.\,А. \FILL{аффилиации}
 
 \textbf{Введение.} Белки теплового шока (HSP), ответ HSF1 и ответ на неправильно свёрнутые белки в эндоплазматическом ретикулуме (ER/UPR) часто используют как взаимозаменяемые показатели протеотоксического стресса опухоли. Мы проверили, различаются ли эти три транскрипционных показателя в парах <<опухоль --- прилежащая ткань>> одного пациента и насколько результат зависит от выбора контрольной ткани.
 

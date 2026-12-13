@@ -28,7 +28,7 @@
 ## Author and release decisions
 
 - Confirm affiliations, corresponding author/ORCIDs, CRediT roles, funding and funder role, acknowledgments, ethics/consent wording, competing interests and relevant coauthor publications, and AI-use disclosure. Confirm submission and preprint status separately for the cover letter.
-- Decide how to give reviewers access to the private GitHub repository. An MIT `LICENSE` is tracked in the current commit but is absent from the existing full HSP13/HSP14 ZIP. If authors approve deposit, refresh the archive, verify its license, contents, tag/commit and checksums, then replace the Zenodo DOI placeholder. Neither public release nor DOI assignment was performed.
+- Zenodo deposit pending. A new local candidate ZIP of code and selected aggregate tables (including CGGA and Figure S11) was prepared from Git baseline `4d81af94f0c18001780679e4a03e43f12190988e` plus existing local CGGA aggregate outputs. The archive includes the tracked MIT software license, draft `CITATION.cff`, a file-level SHA-256 manifest and an external ZIP checksum; it excludes sample/patient-level tables, raw inputs and the legacy misnamed `FigureS9_source_data.tsv`. Confirm canonical author metadata, derived-table redistribution terms and access mode before publication. No Git tag, public GitHub release, Zenodo upload or DOI assignment was performed. Retain the manuscript placeholder until a published version DOI is verified.
 - [x] Completed Hadizadeh Esfahani 2018 (PMC5766242) and Yang 2026 (PMC13674402) using the published records and author-supplied DOIs.
 
 ## Journal reformat checklist (after selection)

@@ -46,9 +46,9 @@ meta <- cox[, if (.N >= 2L) {
 # 4. Координация семейств: средний Фишер-z по 28 парам (аналог метрики рукописи, но только в опухолях)
 fams <- setdiff(names(fam), c("cohort", "sample_id"))
 zmean <- function(M) { R <- cor(M, method = "spearman"); mean(atanh(R[upper.tri(R)])) }
-ft <- merge(fam, tum[, .(cohort, sample_id, idh, grade4)], by = c("cohort", "sample_id"))
+ft <- merge(fam, tum[, .(cohort, sample_id, idh, grade4, codel)], by = c("cohort", "sample_id"))
 coord <- rbindlist(lapply(unique(ft$cohort), function(co) rbindlist(lapply(c("all", "IDHwt_GBM"), function(sub) {
-  d <- ft[cohort == co]; if (sub == "IDHwt_GBM") d <- d[idh == "Wildtype" & grade4]
+  d <- ft[cohort == co]; if (sub == "IDHwt_GBM") d <- d[idh == "Wildtype" & grade4 & (is.na(codel) | codel != "Codel")]
   M <- as.matrix(d[, ..fams]); if (nrow(M) < 30) return(NULL)
   b <- replicate(1000, zmean(M[sample(nrow(M), replace = TRUE), ]))
   data.table(cohort = co, subset = sub, n = nrow(M), mean_fisher_z = zmean(M), lo = quantile(b, .025), hi = quantile(b, .975))

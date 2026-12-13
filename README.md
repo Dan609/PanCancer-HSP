@@ -1237,15 +1237,10 @@ Last updated 2026-12-14. **Manuscript submitted.** Code and aggregated tables ar
 - [x] Full 12-cohort exploratory run and supplementary reporting ([HSP13/HSP14 methods](docs/methods/hsp13_14_full_protocol.md); outputs in `results/HSP13_full/` and `results/HSP14_full/`)
 - [x] Non-confirmatory CGGA consistency check ([analysis plan](manuscript/submission/CGGA_SAP.md); [Fig. S9](manuscript/data/FigureS9_CGGA.pdf) · [source data](manuscript/tables/FigureS9_source_data.tsv) · [renderer](scripts/HSP26_render_cgga_figure_S9.py); [Fig. S11](manuscript/data/FigureS11_CGGA.pdf) · [source data](manuscript/tables/FigureS11_CGGA_source_data.tsv) · [renderer](scripts/HSP26_render_cgga_figure_S11.py))
 - [x] Manuscript submitted; code archived at Zenodo ([doi:10.5281/zenodo.25163976](https://zenodo.org/records/25163976))
-- [ ] Verification of manuscript references and GTEx release used by the Toil snapshot
-- [ ] Remove or pseudonymize TCGA barcodes in tables intended for public release
 - [ ] Post-review revisions and camera-ready release (tag and final data-availability statement)
 - [ ] Independent glioma studies with suitable comparators and cell-type-resolved follow-up
 
-## Citation, contact
+## Citation
 
-- Zhao Z, Zhang KN, Wang Q, et al. Chinese Glioma Genome Atlas (CGGA): a comprehensive resource with functional genomic data from Chinese glioma patients. Genomics Proteomics Bioinformatics. 2021;19(1):1-12. doi:10.1016/j.gpb.2020.10.005
-- Zhang K, Liu X, Li G, et al. Clinical management and survival outcomes of patients with different molecular subtypes of diffuse gliomas in China (2011-2017): a multicenter retrospective study from CGGA. Cancer Biol Med. 2022;19(10):1460-1476.
-- Tang JH, Fan WH, Ruan YY, et al. Protein-based classification reveals an immune-hot subtype in IDH mutant astrocytoma with worse prognosis. Cancer Cell. 2025.
 
 Maintainer: Dan Bobkov ([@Dan609](https://github.com/Dan609)).

@@ -371,6 +371,18 @@ In the TME pilot, 231/405 unadjusted correlations passed BH, as did 231/405 in t
 \end{figure}
 \clearpage
 
+\subsection{External consistency check in glioma (CGGA)}
+Using an analysis plan fixed before any result was inspected (SAP, commit c3b840a; Supplementary Note~S2), we tested four pre-specified endpoints in two independent glioma RNA-seq cohorts from the Chinese Glioma Genome Atlas (CGGA mRNAseq\_693, $n=692$ primary tumors; mRNAseq\_325, $n=321$), scored with the same rank-based procedure as the TCGA batches, analyzed separately and never pooled into a single matrix.
+
+Against a separately sequenced non-glioma control set ($n=20$; fully confounded with batch, treated as a sensitivity comparator only), 11 of 12 unique CGGA score estimates agreed in sign with the Toil/GTEx contrasts; the one discordant case (ER/UPR score in LGG in cohort~693) was essentially zero ($-0.0003$ rank units; \textbf{E1}).
+The adjusted association of the family-balanced score with overall survival differed between the two cohorts in all primary tumors (HR~1.042, 95\%~CI 0.904--1.201 in cohort~693; HR~0.885, 0.741--1.058 in cohort~325; pooled DL HR~0.969, 0.827--1.136), indicating no consistent direction in the primary stratum (\textbf{E2}).
+In the sensitivity stratum of IDH-wildtype grade~IV tumors, all three CGGA estimates were above one (cohort~693: HR~1.044, 0.849--1.284; cohort~325: HR~1.052, 0.814--1.359; pooled: HR~1.047, 0.892--1.230), but all 95\%~CIs included~1.0, leaving the data compatible with both no association and the TCGA estimate of~1.104; the sample sizes conferred no power to distinguish these (\textbf{E2 sensitivity S1}).
+Mean tumor family coordination across the 28 family pairs differed more between the two CGGA cohorts ($\bar{z}=0.107$ and $0.335$ in IDH-wildtype grade~IV, $n=74$ and $107$; CIs do not overlap) than between either cohort and the TCGA median (0.151, range 0.045--0.279); the source of this between-cohort heterogeneity is unresolved (\textbf{E3}).
+In 35 IDH-mutant astrocytomas with both RNA and mass-spectrometry proteomics, the RNA- and protein-based family-balanced scores were uncorrelated (Spearman $\rho=-0.013$); four HSF1 phosphosites were detected (S292, S303, S307, S363), with no relation to the protein score (\textbf{E4}).
+The CGGA analysis neither confirms nor contradicts the TCGA findings; we treat it as a non-confirmatory external consistency check (Supplementary Note~S2 and Fig.~\ref{fig:s_cgga}).
+
+\clearpage
+
 \section{Discussion}
 \subsection{Divergent scores are more informative than a single stress axis}
 Across the 15 principal cohorts with matched tumor--adjacent pairs, the ER/UPR score was higher in tumors in 14,

@@ -1,0 +1,46 @@
+% Сборка: сначала статья, затем страница-разделитель, затем тезисы.
+% Компиляция: xelatex combined.tex  (PDF статьи и тезисов должны уже существовать)
+\documentclass[a4paper,11pt]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{russian}
+\setotherlanguage{english}
+\setmainfont{CMU Serif}      % тот же шрифт, что в theses_extended
+\usepackage[hidelinks]{hyperref}
+\usepackage{pdfpages}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\pagestyle{empty}
+
+% Параметры (меняются в одном месте)
+\newcommand{\ArticlePDF}{PanCancer_HSP_manuscript.pdf}
+\newcommand{\ThesesPDF}{theses_extended.pdf}
+\newcommand{\ConfURL}{https://70-incras.ru/}
+
+\begin{document}
+
+% 1. Статья
+\includepdf[pages=-,pagecommand={}]{\ArticlePDF}
+
+% 2. Страница-разделитель
+\thispagestyle{empty}
+\null\vfill
+\begin{center}
+  {\Large\bfseries Тезисы для подачи на конференцию\par}
+  \vspace{1.5em}
+  {\large Всероссийская конференция с международным участием\par
+  «Клетка: от фундаментальных вопросов к клеточным технологиям»\par}
+  \vspace{1em}
+  15--18 марта 2027 г., Санкт-Петербург, Институт цитологии РАН\par
+  \vspace{1.5em}
+  \href{\ConfURL}{\texttt{\ConfURL}}\par
+  \vspace{3em}
+  {\small Далее следует документ с тезисами.\par}
+\end{center}
+\vfill\null
+\clearpage
+
+% 3. Тезисы
+\includepdf[pages=-,pagecommand={}]{\ThesesPDF}
+
+\end{document}

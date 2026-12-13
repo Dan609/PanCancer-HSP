@@ -58,4 +58,4 @@ pairs <- rbindlist(lapply(unique(ft$cohort), function(co) { M <- as.matrix(ft[co
   data.table(cohort = co, fam1 = fams[ix[, 1]], fam2 = fams[ix[, 2]], rho = R[ix], z = atanh(R[ix])) }))
 for (n in c("grad", "ctl", "cox", "meta", "coord", "pairs")) message(n, ": ", nrow(get(n)), " строк")
 nm <- c(grad = "grade_gradient", ctl = "control_contrast", cox = "cox", meta = "cox_meta", coord = "family_coordination", pairs = "pair_corr")
-for (n in names(nm)) fwrite(get(n), file.path(out, paste0("cgga_", nm[[n]], ".tsv")), sep = "\t")
+for (n in names(nm)) fwrite(get(n), file.path(out, paste0("cgga_", nm[[n]], tag, ".tsv")), sep = "\t")

@@ -1,0 +1,5 @@
+main_count: 5
+graphics_macros: {panel: 4}
+table_macros: {datalink: 1}
+table_dirs: [manuscript/tables]
+exclude_dirs: []

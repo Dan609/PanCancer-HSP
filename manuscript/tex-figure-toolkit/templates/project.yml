@@ -1,0 +1,21 @@
+main_count: 5
+# Authorized directories containing result tables, not raw or individual-level data.
+table_dirs: []
+exclude_dirs: []
+# Maps macro to its 1-based file argument. Example: {panel: 4}
+graphics_macros: {}
+table_macros: {datalink: 1}
+# Keys: literal argument, or 'relative/source.tex:literal argument'.
+resolve: {}
+# Relative *.tex -> main or supplement; for supplements before \appendix.
+tier_overrides: {}
+style:
+  width_in: 6.75
+  height_in: 7.5
+  margin_pt: 12
+  gap_pt: 12
+  header_pt: 22
+  letter_pt: 15
+  title_pt: 10
+  minimum_text_pt: 6.5
+  minimum_dpi: 300

@@ -1,0 +1,17 @@
+# Merge into the APPROVED plan after inspecting the renderer.
+# Each panel needing this render gets `redraw: cohort_effect` (keep its original `asset`).
+redraws:
+  cohort_effect:
+    engine: python # r uses Rscript --vanilla
+    script: scripts/draw_effect.py
+    inputs: [results/effect.tsv]
+    args: ['{root}/results/effect.tsv', '{work}/figure.pdf', '{work}/plotted.tsv']
+    output: figure.pdf
+    timeout: 120
+    verify:
+      - source: results/effect.tsv
+        plotted: plotted.tsv
+        keys: [cohort, contrast]
+        numeric: [estimate, lower, upper]
+        atol: 0
+        rtol: 0

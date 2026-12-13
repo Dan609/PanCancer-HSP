@@ -20,6 +20,11 @@
 - **M11:** The supplement records verified R and package versions for the expanded HSP13/HSP14 runs. Identify R and package versions for the other runs (especially limma, edgeR, TCGAbiolinks, GSVA, survRM2, metafor); use archived session information, not current CRAN releases. Confirm GDC metadata snapshot, HGNC download date, and actual web-resource access dates where not documented. Validate one clean run and document any lockfile before claiming one exists.
 - **Minor checks:** Compare the paired t and Wilcoxon discovery sets explicitly if reporting overlap; confirm journal-preferred full bibliography metadata before final export. Toil pseudocount sensitivity is optional and no new result is asserted. Supplementary figures are now ordered by first call-out; confirm numbering in the compiled proof.
 
+## CGGA edition — pending checks
+
+- **E2 heterogeneity.** `results/cgga/cgga_cox_meta.tsv` reports the pooled-effect `p` and `I2`, but not Cochran's Q or its p-value. The CGGA manuscript marks the missing Q-test p-value explicitly; do not relabel the pooled-effect p-value as a heterogeneity test.
+- Confirm the final AI-use disclosure in `PanCancer_HSP_manuscript_CGGA.tex`.
+
 ## Author and release decisions
 
 - Confirm affiliations, corresponding author/ORCIDs, CRediT roles, funding and funder role, acknowledgments, ethics/consent wording, competing interests and relevant coauthor publications, and AI-use disclosure. Confirm submission and preprint status separately for the cover letter.

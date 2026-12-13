@@ -1132,6 +1132,7 @@ Edit `00_config.R` only if your data live elsewhere (all scripts read paths from
 | GDC / TCGA STAR-counts | Primary paired analysis | Open-access files; GENCODE v36; MD5 checked against GDC |
 | UCSC Xena Toil RSEM (2016-09-03, GENCODE v23) | TCGA/GTEx comparisons | No GDC values are mixed with Toil values |
 | TCGA-CDR | Overall survival | Clinical endpoint resource |
+| CGGA mRNAseq_693, mRNAseq_325, non-glioma controls and CCell_4083 | Non-confirmatory external consistency check in glioma | [File URLs, dates and MD5 checksums](manuscript/tables/cgga_provenance.tsv); raw inputs are not tracked |
 | TCGAbiolinks CPE | Tumor purity | Matched by the first 15 barcode characters |
 | MSigDB Hallmark, Reactome | Gene sets | Snapshots and membership recorded in the manuscript appendix |
 
@@ -1156,7 +1157,8 @@ Last updated 2026-12-12.
 - [x] Three-cohort exploratory topology and PCA pilot (`HSP13`, `HSP14`) with CPE sensitivity
 - [x] Full 12-cohort exploratory run and supplementary reporting ([HSP13/HSP14 methods](docs/methods/hsp13_14_full_protocol.md); outputs in `results/HSP13_full/` and `results/HSP14_full/`)
 - [ ] Verification of manuscript references and GTEx release used by the Toil snapshot
-- [ ] Independent glioma validation cohorts (CGGA, Rembrandt/GLASS), cell-type-resolved validation
+- [x] Non-confirmatory CGGA consistency check ([analysis plan](manuscript/submission/CGGA_SAP.md); [figure](manuscript/data/FigureS11_CGGA.pdf); [source data](manuscript/tables/FigureS11_CGGA_source_data.tsv); [renderer](scripts/HSP26_render_cgga_figure_S11.py))
+- [ ] Independent glioma studies with suitable comparators and cell-type-resolved follow-up
 - [ ] Remove or pseudonymize TCGA barcodes in tables intended for public release
 - [ ] Public release (tag and archived DOI) and final data-availability statement
 

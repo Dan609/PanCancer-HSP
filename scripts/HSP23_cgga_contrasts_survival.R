@@ -8,7 +8,8 @@ here::i_am("scripts/HSP23_cgga_contrasts_survival.R")
 if (!requireNamespace("metafor", quietly = TRUE)) stop("install.packages('metafor')")
 out <- Sys.getenv("CGGA_OUT_DIR", here("results", "cgga")); set.seed(20261213)
 sc <- fread(file.path(out, "cgga_score_samples.tsv")); fam <- fread(file.path(out, "cgga_family_scores.tsv"))
-scores <- c("HSP_family_balanced", "HSF1_curated", "ER_UPR_Hallmark")
+tag <- Sys.getenv("CGGA_SCORE_SUFFIX", "")
+scores <- paste0(c("HSP_family_balanced", "HSF1_curated", "ER_UPR_Hallmark"), tag)
 tum <- sc[group != "control" & prs == "Primary"]   # рецидивы изменены терапией — вне основного анализа
 
 # 1. Градиент GBM vs LGG внутри IDH-страт

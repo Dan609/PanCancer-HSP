@@ -58,9 +58,26 @@ score_batch <- function(batch) {
   cov <- data.table(cohort = batch, n_universe = nrow(rr), n_hsf1 = length(hs), n_upr = length(ui),
                     family_coverage = paste(names(idx), lengths(idx), "/", lengths(fam), collapse = "; "))
   message(batch, ": ", sum(sc$group != "control"), " опухолей + ", ncol(ctrl), " контролей; genes=", nrow(rr))
-  list(sc = sc, fam = data.table(cohort = batch, sample_id = colnames(rr), ff), cov = cov)
+  rr_panel <- rr[intersect(c(panel$symbol, upr_sym), rownames(rr)), , drop = FALSE]
+  list(sc = sc, fam = data.table(cohort = batch, sample_id = colnames(rr), ff), cov = cov, rr_panel = rr_panel)
 }
 res <- lapply(c("mRNAseq_693", "mRNAseq_325"), function(b) tryCatch(score_batch(b), error = function(e) stop(b, ": ", conditionMessage(e))))
-fwrite(rbindlist(lapply(res, `[[`, "sc")),  file.path(out, "cgga_score_samples.tsv"), sep = "\t", na = "NA")
+
+calc_common <- function(rr, common_genes) {
+  fam_c <- split(panel$symbol[panel$family != "HSF"], panel$family[panel$family != "HSF"])
+  stopifnot(all(vapply(fam_c, function(s) length(intersect(s, common_genes)) > 0L, logical(1))))
+  ff_c <- vapply(fam_c, function(s) colMeans(rr[intersect(s, common_genes), , drop = FALSE]), numeric(ncol(rr)))
+  hs_c <- intersect(panel$symbol[panel$hsf1_target == "reactome_curated"], common_genes)
+  ui_c <- intersect(upr_sym, common_genes)
+  stopifnot(length(hs_c) >= 5L, length(ui_c) >= 70L)
+  data.table(sample_id = colnames(rr), HSP_family_balanced_common = rowMeans(ff_c),
+             HSF1_curated_common = colMeans(rr[hs_c, , drop = FALSE]),
+             ER_UPR_Hallmark_common = colMeans(rr[ui_c, , drop = FALSE]))
+}
+common_genes <- Reduce(intersect, lapply(res, function(x) rownames(x$rr_panel)))
+message("Пересечение панельных генов двух партий: ", length(common_genes))
+sc_all <- rbindlist(lapply(res, function(x) merge(x$sc, calc_common(x$rr_panel, common_genes), by = "sample_id")))
+
+fwrite(sc_all,                              file.path(out, "cgga_score_samples.tsv"), sep = "\t", na = "NA")
 fwrite(rbindlist(lapply(res, `[[`, "fam")), file.path(out, "cgga_family_scores.tsv"), sep = "\t")
 fwrite(rbindlist(lapply(res, `[[`, "cov")), file.path(out, "cgga_panel_coverage.tsv"), sep = "\t")

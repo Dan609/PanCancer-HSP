@@ -1228,18 +1228,19 @@ Raw STAR counts are not tracked in this repository. Some derived tables in the p
 
 ## Status and roadmap
 
-Last updated 2026-12-13.
+Last updated 2026-12-14. **Manuscript submitted.** Code and aggregated tables are archived on Zenodo: [https://zenodo.org/records/25163976](https://zenodo.org/records/25163976). The submission package is in [`manuscript/submission/`](manuscript/submission/).
 
 - [x] Panel v0.1 and paired TCGA analysis (15 primary and 2 exploratory cohorts)
 - [x] Toil/GTEx pilot and extension (12 references, including GBM Cortex and BA9)
 - [x] Purity, survival, RMST, microenvironment pilot and family-level network
 - [x] Three-cohort exploratory topology and PCA pilot (`HSP13`, `HSP14`) with CPE sensitivity
 - [x] Full 12-cohort exploratory run and supplementary reporting ([HSP13/HSP14 methods](docs/methods/hsp13_14_full_protocol.md); outputs in `results/HSP13_full/` and `results/HSP14_full/`)
-- [ ] Verification of manuscript references and GTEx release used by the Toil snapshot
 - [x] Non-confirmatory CGGA consistency check ([analysis plan](manuscript/submission/CGGA_SAP.md); [Fig. S9](manuscript/data/FigureS9_CGGA.pdf) · [source data](manuscript/tables/FigureS9_source_data.tsv) · [renderer](scripts/HSP26_render_cgga_figure_S9.py); [Fig. S11](manuscript/data/FigureS11_CGGA.pdf) · [source data](manuscript/tables/FigureS11_CGGA_source_data.tsv) · [renderer](scripts/HSP26_render_cgga_figure_S11.py))
-- [ ] Independent glioma studies with suitable comparators and cell-type-resolved follow-up
+- [x] Manuscript submitted; code archived at Zenodo ([doi:10.5281/zenodo.25163976](https://zenodo.org/records/25163976))
+- [ ] Verification of manuscript references and GTEx release used by the Toil snapshot
 - [ ] Remove or pseudonymize TCGA barcodes in tables intended for public release
-- [ ] Public release (tag and archived DOI) and final data-availability statement
+- [ ] Post-review revisions and camera-ready release (tag and final data-availability statement)
+- [ ] Independent glioma studies with suitable comparators and cell-type-resolved follow-up
 
 ## Citation, contact
 

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# scripts/hooks/commit-msg : reject AI tools as co-authors of commits.
+# Install once:  git config core.hooksPath scripts/hooks && chmod +x scripts/hooks/commit-msg
+msg_file="$1"
+if grep -iE '^(co-authored-by|signed-off-by):.*(claude|anthropic|openai|chatgpt|gpt-|copilot|gemini|perplexity|noreply@anthropic\.com)' "$msg_file" >/dev/null; then
+  echo "ERROR: AI tools must not be listed as co-authors in commit trailers (journal policy: AI cannot be an author)." >&2
+  echo "Remove the Co-Authored-By/Signed-off-by line and describe tool use in the manuscript declaration instead." >&2
+  exit 1
+fi
+exit 0

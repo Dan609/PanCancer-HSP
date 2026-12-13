@@ -1,0 +1,5 @@
+Tumors differ from adjacent tissue selectively, not by a uniform stress response
+HSP, HSF1-response and ER/UPR scores diverge across 15 paired TCGA cohorts
+Control tissue choice (adjacent vs GTEx) changes the size of the measured effects
+Family-level chaperone coordination shifts selectively; the pooled change is fragile
+Open, prespecified pipeline; glioma check (CGGA) is non-confirmatory

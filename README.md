@@ -96,29 +96,41 @@ Values below are taken from the current manuscript draft and are subject to chan
 
 ```mermaid
 flowchart TD
-  A["GDC STAR counts<br/>TCGA (GENCODE v36)"] --> B["File inventory and pairing<br/>A04"]
-  P["HSP panel v0.1<br/>108 genes + GMT<br/>B09"] --> C
-  B --> C["Paired DE, limma-voom<br/>B10"]
-  B --> E["Three rank scores<br/>HSP, HSF1-response, ER/UPR"]
-  C --> D["Tables, heatmaps, volcanoes<br/>HSP05, HSP07"]
-  E --> F["Sensitivity<br/>Wilcoxon, leave-one-pair-out<br/>B11"]
-  X["UCSC Xena Toil<br/>TCGA + GTEx<br/>A07, A08"] --> H["External references and bridge<br/>B12-B14"]
-  H --> G["Control and purity sensitivity<br/>HSP06"]
-  F --> G
-  E --> N["Family coordination network<br/>HSP11"]
-  E --> Q["Gene-level topology and PCA<br/>HSP13, HSP14 (pilot)"]
-  H --> K["Survival, RMST, TME pilot<br/>HSP08-HSP10 (exploratory)"]
-  D --> M["Manuscript assets<br/>HSP12, manuscript/"]
-  F --> M
-  G --> M
-  H --> M
-  N --> M
-  Q --> M
-  K --> M
-  R["CGGA glioma cohorts + CCell_4083<br/>HSP21, HSP22"] --> S2["Contrasts, Cox, coordination, RNA-protein<br/>HSP23, HSP24"]
-  E --> S2
-  S2 --> T2["Concordance with TCGA/Toil (E1-E4)<br/>HSP25, HSP26"]
-  T2 --> M
+  A["GDC STAR counts<br/>TCGA · GENCODE v36"] --> A04["File inventory and pairing<br/>A04"]
+  PAN["HSP panel v0.1<br/>108 genes + GMT · B09"] --> B10
+  A04 --> B10["Paired DE · limma-voom · TMM<br/>B10"]
+  B10 --> DE["Gene DE · heatmaps · volcano<br/>HSP05, HSP07"]
+  B10 --> SC["Three rank scores<br/>HSP · HSF1-response · ER/UPR"]
+
+  SC --> B11["Score sensitivity<br/>Wilcoxon · leave-one-pair-out · B11"]
+  SC --> NW["Family coordination network<br/>HSP11"]
+  SC --> TP["Gene-level topology and PCA<br/>HSP13, HSP14 (pilot)"]
+  SC --> SV["Survival · RMST · TME pilot<br/>HSP08–HSP10 (exploratory)"]
+
+  X["UCSC Xena Toil<br/>TCGA + GTEx · A07, A08"] --> GT["External references and bridge<br/>B12–B14"]
+  GT --> PU["Control and purity sensitivity<br/>HSP06"]
+  B11 --> PU
+
+  CGD["CGGA glioma cohorts<br/>mRNAseq_693 · mRNAseq_325<br/>CCell_4083"] --> HSP21["CGGA download and QC<br/>HSP21"]
+  SAP["CGGA SAP · pre-registered<br/>b95fea9 · 2026-12-13"] --> HSP22
+  HSP21 --> HSP22["Harmonize scores · common gene set (196)<br/>HSP22"]
+  SC --> HSP22
+  HSP22 --> HSP23["Contrasts · Cox · coordination · E1–E3<br/>HSP23"]
+  HSP22 --> HSP24["RNA–protein–phospho link · E4<br/>HSP24"]
+  SV --> HSP25
+  NW --> HSP25
+  HSP23 --> HSP25["Concordance with TCGA/Toil<br/>HSP25"]
+  HSP24 --> HSP25
+  HSP25 --> HSP26["Figure S9 · 8 panels<br/>HSP26"]
+
+  DE --> M["Manuscript assets<br/>HSP12 · HSP15–HSP19<br/>manuscript/"]
+  B11 --> M
+  PU --> M
+  GT --> M
+  NW --> M
+  TP --> M
+  SV --> M
+  HSP26 --> M
 ```
 
 ---

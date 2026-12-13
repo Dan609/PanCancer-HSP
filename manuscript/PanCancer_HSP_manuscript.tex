@@ -101,7 +101,7 @@
 \begin{abstract}
 \textbf{Background:} Heat shock proteins (HSPs), heat shock factor 1 (HSF1) response genes, and the endoplasmic reticulum unfolded protein response (ER/UPR) are often treated as interchangeable readouts of proteostasis stress. We tested whether their bulk transcriptional signatures distinguish primary tumors from patient-matched adjacent tissue and whether those contrasts persist with external controls.
 \textbf{Methods:} We annotated 108 heat-shock and chaperome-related genes and analyzed RNA sequencing from 668 matched tumor--adjacent pairs from 15 cohorts in The Cancer Genome Atlas (TCGA), with two additional exploratory cohorts. We used paired limma--voom models and three distinct within-sample rank scores. Harmonized Toil data were used for separate Genotype-Tissue Expression (GTEx) comparisons, including glioblastoma against two cortical references. To test a transcript-level prediction motivated by Epichaperome Matrix Theory, we compared family-level Spearman networks in cohorts with at least 25 pairs using a patient-paired bootstrap. Survival and microenvironment associations were exploratory.
-\textbf{Results:} Of 1,488 primary gene--cohort tests, 973 passed false-discovery-rate correction (612 higher and 361 lower in tumors). ER/UPR scores were higher in 14 of 15 cohorts. Canonical HSF1-response scores were lower in 12 and higher in one, a relative rank shift that does not indicate reduced HSF1 activity. Family-balanced HSP scores increased in three and decreased in seven. Adjacent tissue differed from GTEx in several cohorts, in opposite directions in the thyroid and liver pilots, and the choice of cortical reference changed the estimated magnitude of the glioblastoma HSP contrast. For the 12 cohorts with enough high-purity pairs, 11 retained the direction of the overall paired HSP contrast. Across 614 pairs in 12 cohorts, mean signed cross-family connectivity was lower in tumors (Fisher-$z$ difference $-0.061$; 95\% confidence interval [CI], $-0.108$ to $-0.013$), yet HSPA--HSPC and HSPA--HSPD/HSPE associations increased. The pooled interval included zero after omitting colon adenocarcinoma (COAD). The exploratory adjusted survival association was fragile (hazard ratio [HR] per standard deviation, 1.10; 95\% CI, 1.01--1.21); seven of nine leave-one-cancer-out intervals included 1. No pooled microenvironment correlation passed correction. In a pre-specified external consistency check in two independent glioma cohorts (CGGA, $n=1013$ primary tumors; SAP commit c3b840a), the survival direction was inconsistent between cohorts in all primary tumors, and between-cohort heterogeneity in family coordination exceeded cohort-to-TCGA differences; independent replication is not established.
+\textbf{Results:} Of 1,488 primary gene--cohort tests, 973 passed false-discovery-rate correction (612 higher and 361 lower in tumors). ER/UPR scores were higher in 14 of 15 cohorts. Canonical HSF1-response scores were lower in 12 and higher in one, a relative rank shift that does not indicate reduced HSF1 activity. Family-balanced HSP scores increased in three and decreased in seven. Adjacent tissue differed from GTEx in several cohorts, in opposite directions in the thyroid and liver pilots, and the choice of cortical reference changed the estimated magnitude of the glioblastoma HSP contrast. For the 12 cohorts with enough high-purity pairs, 11 retained the direction of the overall paired HSP contrast. Across 614 pairs in 12 cohorts, mean signed cross-family connectivity was lower in tumors (Fisher-$z$ difference $-0.061$; 95\% confidence interval [CI], $-0.108$ to $-0.013$), yet HSPA--HSPC and HSPA--HSPD/HSPE associations increased. The pooled interval included zero after omitting colon adenocarcinoma (COAD). The exploratory adjusted survival association was fragile (hazard ratio [HR] per standard deviation, 1.10; 95\% CI, 1.01--1.21); seven of nine leave-one-cancer-out intervals included 1. No pooled microenvironment correlation passed correction. In a pre-specified external consistency check in two glioma cohorts (CGGA, $n=651$ primary tumors; SAP initial commit b95fea9), the adjusted survival association was close to the null in both cohorts (all 95\%~CIs included~1.0), between-cohort heterogeneity in family coordination exceeded cohort-to-TCGA differences, and independent replication is not established.
 \textbf{Conclusions:} The three transcriptional measures differed from one another and depended on the reference tissue, and tumors showed selective changes in chaperone expression and family-level coordination rather than a uniform increase. These RNA contrasts do not establish HSF1 activity, epichaperome assembly, or transport; matched controls and protein-level validation are needed to test them.
 \end{abstract}
 \noindent\textbf{Keywords:} molecular chaperones; heat shock proteins; HSF1; unfolded protein response; TCGA; GTEx; glioblastoma; tumor purity; overall survival.
@@ -372,10 +372,10 @@ In the TME pilot, 231/405 unadjusted correlations passed BH, as did 231/405 in t
 \clearpage
 
 \subsection{External consistency check in glioma (CGGA)}
-Using an analysis plan fixed before any result was inspected (SAP, commit c3b840a; Supplementary Note~S2), we tested four pre-specified endpoints in two independent glioma RNA-seq cohorts from the Chinese Glioma Genome Atlas (CGGA mRNAseq\_693, $n=692$ primary tumors; mRNAseq\_325, $n=321$), scored with the same rank-based procedure as the TCGA batches, analyzed separately and never pooled into a single matrix.
+Using an analysis plan written before any CGGA association or contrast estimate was generated (SAP, initial commit b95fea9; later amendments and deviations are recorded in §9 of SAP and in the git history, final version c3b840a; Supplementary Note~S2), we tested four pre-specified endpoints in two glioma RNA-seq cohorts from the Chinese Glioma Genome Atlas (CGGA mRNAseq\_693, $n=422$ primary tumors; mRNAseq\_325, $n=229$), scored with the same rank-based procedure as the TCGA batches, analyzed separately and never pooled into a single matrix.
 
 Against a separately sequenced non-glioma control set ($n=20$; fully confounded with batch, treated as a sensitivity comparator only), 11 of 12 unique CGGA score estimates agreed in sign with the Toil/GTEx contrasts; the one discordant case (ER/UPR score in LGG in cohort~693) was essentially zero ($-0.0003$ rank units; \textbf{E1}).
-The adjusted association of the family-balanced score with overall survival differed between the two cohorts in all primary tumors (HR~1.042, 95\%~CI 0.904--1.201 in cohort~693; HR~0.885, 0.741--1.058 in cohort~325; pooled DL HR~0.969, 0.827--1.136), indicating no consistent direction in the primary stratum (\textbf{E2}).
+The adjusted association of the family-balanced score with overall survival was close to the null in both cohorts, with point estimates on opposite sides of one and all 95\%~CIs including~1.0 (cohort~693: HR~1.042, 0.904--1.201; cohort~325: HR~0.885, 0.741--1.058; pooled DL HR~0.969, 0.827--1.136; $I^2=48.9\%$, $p=0.70$), showing no evidence of an association in the primary stratum (\textbf{E2}).
 In the sensitivity stratum of IDH-wildtype grade~IV tumors, all three CGGA estimates were above one (cohort~693: HR~1.044, 0.849--1.284; cohort~325: HR~1.052, 0.814--1.359; pooled: HR~1.047, 0.892--1.230), but all 95\%~CIs included~1.0, leaving the data compatible with both no association and the TCGA estimate of~1.104; the sample sizes conferred no power to distinguish these (\textbf{E2 sensitivity S1}).
 Mean tumor family coordination across the 28 family pairs differed more between the two CGGA cohorts ($\bar{z}=0.107$ and $0.335$ in IDH-wildtype grade~IV, $n=74$ and $107$; CIs do not overlap) than between either cohort and the TCGA median (0.151, range 0.045--0.279); the source of this between-cohort heterogeneity is unresolved (\textbf{E3}).
 In 35 IDH-mutant astrocytomas with both RNA and mass-spectrometry proteomics, the RNA- and protein-based family-balanced scores were uncorrelated (Spearman $\rho=-0.013$); four HSF1 phosphosites were detected (S292, S303, S307, S363), with no relation to the protein score (\textbf{E4}).
@@ -641,6 +641,10 @@ here.
 % ===== Appendix block: analysis pipeline scheme (English) =====
 % Requires in the preamble:  \usepackage{tikz}  and  \usetikzlibrary{arrows.meta,calc,backgrounds}
 % Paste inside the appendix, e.g. before or after the existing workflow figure (Figure S11 in the current PDF).
+% ===== Pipeline scheme block (needs: \usepackage{tikz}; \usetikzlibrary{arrows.meta,calc,backgrounds}) =====
+% ===== Appendix block: analysis pipeline scheme (English) =====
+% Requires in the preamble:  \usepackage{tikz}  and  \usetikzlibrary{arrows.meta,calc,backgrounds}
+% Paste inside the appendix, e.g. before or after the existing workflow figure (Figure S11 in the current PDF).
 \begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[
@@ -653,6 +657,7 @@ here.
   mod/.style={box,fill=orange!13,draw=orange!40!gray},
   ana/.style={box,fill=violet!11,draw=violet!35!gray},
   res/.style={box,fill=teal!12,draw=teal!35!gray},
+  ext/.style={box,fill=cyan!10,draw=cyan!40!gray,dash pattern=on 2.2pt off 1.6pt},
   lim/.style={box,fill=red!7,draw=red!35!gray},
   outbox/.style={box,fill=gray!12,draw=gray!50},
   exploratory/.style={dash pattern=on 2.2pt off 1.6pt},
@@ -666,14 +671,16 @@ here.
 \fill[orange!6,rounded corners=3pt] (-1.75,-3.8)  rectangle (14.55,-5.75);
 \fill[violet!5,rounded corners=3pt] (-1.75,-6.2)  rectangle (14.55,-8.15);
 \fill[teal!6,rounded corners=3pt]   (-1.75,-8.6)  rectangle (14.55,-10.55);
-\fill[gray!6,rounded corners=3pt]   (-1.75,-10.8) rectangle (14.55,-12.75);
+\fill[cyan!6,rounded corners=3pt]   (-1.75,-10.8) rectangle (14.55,-12.75);
+\fill[gray!6,rounded corners=3pt]   (-1.75,-13.0) rectangle (14.55,-14.95);
 \end{scope}
 \node[tier] at (-1.7,0.95)   {1 \ DATA};
 \node[tier] at (-1.7,-1.45)  {2 \ PREPARATION};
 \node[tier] at (-1.7,-3.85)  {3 \ MODELS AND SCORES};
 \node[tier] at (-1.7,-6.25)  {4 \ ANALYSES AND SENSITIVITY};
 \node[tier] at (-1.7,-8.65)  {5 \ RESULTS};
-\node[tier] at (-1.7,-10.85) {6 \ OUTPUT AND LIMITS OF INTERPRETATION};
+\node[tier] at (-1.7,-10.85) {6 \ EXTERNAL CHECK (CGGA; NON-CONFIRMATORY)};
+\node[tier] at (-1.7,-13.05) {7 \ OUTPUT AND LIMITS OF INTERPRETATION};
 % --- tier 1: data ---
 \node[dat] (d1) at (0,-0.1)    {\textbf{GDC / TCGA}\\STAR counts, GENCODE v36\\32 projects indexed};
 \node[dat] (d2) at (3.2,-0.1)  {\textbf{Gene sets}\\HGNC, Reactome HSF1,\\Hallmark UPR (113 genes)};
@@ -699,9 +706,15 @@ here.
 \node[ana,exploratory] (e) at (12.8,-7.3) {\textbf{Meta-analysis}\\REML + KH; 5-year RMST\\ssGSEA; HSP08--HSP10};
 % --- tier 5: results ---
 \node[res,wide] (o1) at (6.4,-9.7) {\textbf{Results:} Figures 1--5, supplementary figures and tables (HSP12)\\ER/UPR higher in 14 of 15 $\cdot$ HSF1 response lower in 12, higher in 1 $\cdot$ HSP higher in 3, lower in 7 $\cdot$ $\Delta C=-0.061$, interval includes 0 without COAD};
-% --- tier 6: output and limits ---
-\node[outbox,half]  (o2) at (2.5,-11.9)  {\textbf{Output}\\article, supplement, aggregate tables\\and run records (scripts, session information)};
-\node[lim,half]  (o3) at (10.3,-11.9) {\textbf{Limits of interpretation (bulk RNA-seq)}\\no evidence of HSF1 activity, UPR-branch activation,\\epichaperome assembly, transport, causality or clinical utility};
+% --- tier 6: external check (CGGA) ---
+\node[ext] (c1) at (0,-11.9)    {\textbf{CGGA}\\mRNAseq\_693 and 325,\\controls, CCell\_4083; HSP21};
+\node[ext] (c2) at (3.2,-11.9)  {\textbf{Harmonization}\\gene symbols,\\common gene set; HSP22};
+\node[ext] (c3) at (6.4,-11.9)  {\textbf{Scores and models}\\contrast, Cox, family\\coordination; HSP23};
+\node[ext] (c4) at (9.6,-11.9)  {\textbf{RNA $\to$ protein}\\HSF1 phosphosites\\HSP24};
+\node[ext] (c5) at (12.8,-11.9) {\textbf{Consistency}\\with TCGA/Toil, E1--E4\\HSP25, HSP26};
+% --- tier 7: output and limits ---
+\node[outbox,half]  (o2) at (2.5,-14.1)  {\textbf{Output}\\article, supplement, aggregate tables\\and run records (scripts, session information)};
+\node[lim,half]  (o3) at (10.3,-14.1) {\textbf{Limits of interpretation (bulk RNA-seq)}\\no evidence of HSF1 activity, UPR-branch activation,\\epichaperome assembly, transport, causality or clinical utility};
 % --- arrows ---
 \foreach \i in {1,...,5}{\draw[arr] (d\i.south) -- (p\i.north);}
 \draw[arr] (p1.south) -- (m1.north);
@@ -718,20 +731,31 @@ here.
 \draw[arr] (p4.south) -- (c.north);
 \draw[arr] (m4.south) -- (e.north);
 \foreach \n in {a,b,d,c,e}{\draw[arr] (\n.south) -- (\n.south |- o1.north);}
-\draw[arr] (o2.north |- o1.south) -- (o2.north);
-\draw[arr] (o3.north |- o1.south) -- (o3.north);
+% --- CGGA branch: main results are the reference; CGGA is read left to right ---
+\draw[arr] (o1.south -| c3.north) -- (c3.north);
+\draw[arr] (c1.east) -- (c2.west);
+\draw[arr] (c2.east) -- (c3.west);
+\draw[arr] (c3.east) -- (c4.west);
+\draw[arr] (c4.east) -- (c5.west);
+\draw[arr] (c2.south) -- (c2.south |- o2.north);
+\draw[arr] (c5.south) -- (c5.south |- o3.north);
 % --- legend ---
-\node[font=\sffamily\bfseries\tiny,text=black!50,anchor=west] at (-1.7,-13.2) {LEGEND};
-\draw[fill=blue!10,draw=blue!35!gray]     (0.3,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {data};
-\draw[fill=green!11,draw=green!35!gray]   (1.8,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {preparation};
-\draw[fill=orange!13,draw=orange!40!gray] (4.0,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {models};
-\draw[fill=violet!11,draw=violet!35!gray] (5.7,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {analyses};
-\draw[fill=teal!12,draw=teal!35!gray]     (7.6,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {results};
-\draw[fill=red!7,draw=red!35!gray]        (9.3,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {limits};
-\draw[fill=white,draw=black!45,dash pattern=on 2.2pt off 1.6pt] (10.9,-13.31) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {exploratory analysis};
+\node[font=\sffamily\bfseries\tiny,text=black!50,anchor=west] at (-1.7,-15.3) {LEGEND};
+\draw[fill=blue!10,draw=blue!35!gray] (-1.7,-15.81) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {data};
+\draw[fill=green!11,draw=green!35!gray] (-0.2,-15.81) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {preparation};
+\draw[fill=orange!13,draw=orange!40!gray] (2.2,-15.81) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {models};
+\draw[fill=violet!11,draw=violet!35!gray] (3.9,-15.81) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {analyses};
+\draw[fill=teal!12,draw=teal!35!gray] (5.9,-15.81) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {results};
+\draw[fill=cyan!10,draw=cyan!40!gray,dash pattern=on 2.2pt off 1.6pt] (7.6,-15.81) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {external check (CGGA)};
+\draw[fill=red!7,draw=red!35!gray] (11.0,-15.81) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {limits};
+\draw[fill=white,draw=black!45,dash pattern=on 2.2pt off 1.6pt] (12.4,-15.81) rectangle +(0.35,0.22) node[right=2pt,text=black!65,font=\sffamily\tiny,yshift=-1pt] {exploratory};
 \end{tikzpicture}
-\caption{Overview of the analysis pipeline: data $\to$ preparation $\to$ models and scores $\to$ analyses $\to$ results. Colors mark stages; dashed borders mark exploratory analyses (survival and microenvironment). Identifiers (A04, B09--B14, HSP06--HSP12) are script names in the project repository. The gene-level exploratory extensions (HSP13, HSP14) are described in Appendix~C and are not drawn here.}\label{fig:s_pipeline_scheme}
+\caption{Overview of the analysis pipeline: data $\to$ preparation $\to$ models and scores $\to$ analyses $\to$ results $\to$ external check. Colors mark stages; dashed borders mark exploratory analyses (survival and microenvironment) and the external check in two CGGA glioma cohorts, which neither confirms nor contradicts the TCGA results . Identifiers (A04, B09--B14, HSP06--HSP12, HSP21--HSP26) are script names in the project repository. The gene-level exploratory extensions (HSP13, HSP14) are described in Appendix~C and are not drawn here.}\label{fig:s_pipeline_scheme}
 \end{figure}
+% ===== end of block =====
+
+% ===== end of pipeline scheme block =====
+
 % ===== end of block =====
 
 Figure~\ref{fig:s_pipeline_scheme} gives an overview of the full pipeline, from the public data sources through the paired models, rank scores and sensitivity analyses to the results and the limits of their interpretation. Figure~\ref{fig:pipeline} distinguishes the matched GDC analysis, the external Toil comparisons, and the branches that reuse their inputs. Table~\ref{tab:pipeline} gives a plain-language and technical account of the numbered steps; the script identifiers in Figure~\ref{fig:s_pipeline_scheme} (for example B10, HSP06, HSP11) correspond to the steps in this table. Appendix~C details the exploratory extensions, which are not drawn in Figure~\ref{fig:s_pipeline_scheme}.

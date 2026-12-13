@@ -30,7 +30,7 @@ ctl <- rbindlist(lapply(unique(sc$cohort), function(co) rbindlist(lapply(c("GBM"
 # 3. Cox на 1 SD скора (скорректирован по возрасту, полу, IDH, grade — клиническая модель)
 cox <- rbindlist(lapply(unique(tum$cohort), function(co) rbindlist(lapply(c("all", "IDHwt_GBM"), function(sub) rbindlist(lapply(scores, function(s) {
   d <- tum[cohort == co & !is.na(os) & os > 0 & !is.na(censor) & !is.na(age) & !is.na(idh) & !is.na(gender)]
-  if (sub == "IDHwt_GBM") d <- d[idh == "Wildtype" & grade4]
+  if (sub == "IDHwt_GBM") d <- d[idh == "Wildtype" & grade4 & (is.na(codel) | codel != "Codel")]
   if (nrow(d) < 50 || sum(d$censor) < 20) return(NULL)
   d[, z := as.numeric(scale(get(s)))]
   rhs <- if (sub == "all") c("z", "age", "gender", "idh", "grade4") else c("z", "age", "gender")

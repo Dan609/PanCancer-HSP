@@ -4,9 +4,9 @@
 
 **Heat-shock, HSF1-response and ER/UPR transcription in paired human tumors: a reproducible pan-cancer atlas**
 
-Official code and analysis repository for the manuscript *"Chaperone transcriptional coordination and proteostasis responses in paired human tumors"* (in preparation).
+Official code and analysis repository for the manuscript *"Differential regulation of molecular chaperones and proteostasis pathways in human cancers: A pan-cancer transcriptomic analysis"* (submitted to *Cell Stress and Chaperones*, December 2026).
 
-![Status](https://img.shields.io/badge/status-manuscript%20in%20preparation-orange)
+![Status](https://img.shields.io/badge/status-manuscript%20submitted-blue)
 ![R](https://img.shields.io/badge/R-276DC3?logo=r&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![Bioconductor](https://img.shields.io/badge/Bioconductor-limma%20%7C%20edgeR-1f7a4d)
@@ -14,6 +14,7 @@ Official code and analysis repository for the manuscript *"Chaperone transcripti
 ![Data: GTEx via Toil](https://img.shields.io/badge/reference-GTEx%20%7C%20UCSC%20Xena%20Toil-6a1b9a)
 ![LaTeX](https://img.shields.io/badge/manuscript-LaTeX-008080?logo=latex&logoColor=white)
 ![Reproducible](https://img.shields.io/badge/reproducibility-scripted%20pipeline-2e7d32)
+![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25163976-blue)
 
 </div>
 

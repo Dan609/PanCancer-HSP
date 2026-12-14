@@ -1245,8 +1245,7 @@ PanCancer-HSP/
 ├── PanCancer-HSP.Rproj  (190.0 B)
 ├── README_citation_section.md  (7.2 KB)
 ├── README.md  (88.0 KB)
-├── setup_project.R  (20.0 KB)
-└── update_readme_citations.py  (914.0 B)
+└── setup_project.R  (20.0 KB)4.0 B)
 
 ```
 

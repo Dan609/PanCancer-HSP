@@ -56,7 +56,7 @@ This repository is the official companion of the article and is organized so tha
 
 ## Biological background
 
-Heat-shock proteins (HSPs) are ATP-dependent molecular chaperones that assist the folding, translocation, stabilization, and degradation of client proteins under both homeostatic and stress conditions. In vertebrates, the cytosolic and organellar chaperome is organized into eight major families: **HSPA** (Hsp70 ATPases), **HSPB** (small HSPs and α-crystallins), **HSPC** (Hsp90 paralogs), **HSPD/HSPE** (mitochondrial Hsp60/Hsp10 complex), **HSPH** (Hsp110 nucleotide-exchange factors), **DNAJ** (Hsp40 J-domain co-chaperones), **CCT** (cytosolic TRiC/CCT chaperonin), and a structurally diverse **co-chaperone** class. These families act in coordinated cycles rather than independently, so coordination patterns across families carry information beyond mean expression levels.
+Heat-shock proteins (HSPs) are ATP-dependent molecular chaperones that assist the folding, translocation, stabilization, and degradation of client proteins under both homeostatic and stress conditions. In vertebrates, the cytosolic and organellar chaperome is organized into eight major families: **HSPA** (Hsp70 ATPases), **HSPB** (small HSPs and α-crystallins), **HSPC** (Hsp90 paralogs), **HSPD/HSPE** (mitochondrial Hsp60/Hsp10 complex), **HSPH** (Hsp110 nucleotide-exchange factors), **DNAJ** (Hsp40 J-domain co-chaperones), **CCT** (cytosolic TRiC/CCT chaperonin), and a structurally diverse **co-chaperone** class. These families act in coordinated cycles rather than independently, so  patterns across families carry information beyond mean expression levels.
 
 The **HSF1-response score** in this project is derived from the Reactome "HSF1-dependent transcription" gene set augmented by HSPB1, capturing the canonical output of HSF1 trimer binding to heat shock elements (HSEs) in target gene promoters. Under acute proteotoxic stress, HSF1 undergoes multi-step activation (hyper-phosphorylation, trimerization, nuclear translocation) and drives rapid induction of HSPA, HSPC and HSPB genes. In tumors, however, HSF1 is constitutively activated through oncogene-driven proteotoxic burden, PI3K/AKT/mTORC1 signaling, and direct phosphorylation by CDK9 and PLK1 — decoupling it from classical heat stress and from ER-luminal unfolded protein load.
 
@@ -71,7 +71,7 @@ A further biological complication concerns the control tissue. TCGA adjacent tis
 1. How does HSP-gene expression differ between a primary tumor and the adjacent tissue of the same patient across cancer types?
 2. Do the HSP score, the HSF1-response score and the ER/UPR score move together, or are they distinct signatures?
 3. How robust are these contrasts to the choice of control (TCGA adjacent tissue versus GTEx), tumor purity (CPE) and microenvironment composition?
-4. Is transcriptional coordination between chaperone families altered in tumors, beyond changes in mean expression?
+4. Is transcriptional  between chaperone families altered in tumors, beyond changes in mean expression?
 5. Are the measures associated with overall survival, restricted mean survival, or bulk microenvironment markers (exploratory)?
 
 ## Headline results
@@ -372,7 +372,7 @@ The heterogeneity test is $Q\sim\chi^2_{K-1}$ (with $K=2$ it has little power); 
 **Coordination (E3).** Within tumors, the Spearman correlation between family scores is computed for each of the 28 family pairs and Fisher-transformed; the mean over pairs is
 
 $$
-\bar z=\frac{2}{F(F-1)}\sum_{f<g}\tanh^{-1}\rho_{fg},\qquad F=8,
+\bar z=\frac{2}{F(F-1)}\sum_{f \lt g}\tanh^{-1}\rho_{fg},\qquad F=8,
 $$
 
 with a bootstrap over patients (1,000 resamples). Agreement with TCGA is the Spearman correlation between the 28 CGGA pair correlations and the mean TCGA tumor correlation of the same pairs; because pairs share families, this is a descriptive agreement and not a formal test. The tumor-minus-adjacent difference reported for TCGA cannot be estimated in CGGA.

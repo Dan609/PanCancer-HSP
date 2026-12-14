@@ -508,7 +508,14 @@ PanCancer-HSP/
 │   │   └── HSP11_E_purity.pdf  (13.2 KB)
 │   ├── drafts/
 │   │   ├── .gitkeep  (0.0 B)
+│   │   ├── PanCancer_HSP_Cell_Stress_and_Chaperones.docx (8 MB)
 │   │   └── manuscript_skeleton.md  (302.0 B)
+│   │   ├── CGGA_SAP.md  (13.0 KB)
+│   │   ├── CHANGELOG.md  (3.2 KB)
+│   │   ├── FIGURES_PLAN.md  (1.6 KB)
+│   │   ├── OPEN_ITEMS.md  (6.4 KB)
+│   │   ├── PanCancer HSP pre-submission audit.md  (37.3 KB)
+│   │   └── PRECOMPILATION_CHECK.md  (2.3 KB)
 │   ├── figures/
 │   │   ├── volcano/
 │   │   │   ├── TCGA-BLCA.png  (297.1 KB)
@@ -593,12 +600,7 @@ PanCancer-HSP/
 │   │   └── references.bib  (7.5 KB)
 │   ├── submission/
 │   │   ├── .gitkeep  (0.0 B)
-│   │   ├── CGGA_SAP.md  (13.0 KB)
-│   │   ├── CHANGELOG.md  (3.2 KB)
-│   │   ├── FIGURES_PLAN.md  (1.6 KB)
-│   │   ├── OPEN_ITEMS.md  (6.4 KB)
-│   │   ├── PanCancer HSP pre-submission audit.md  (37.3 KB)
-│   │   └── PRECOMPILATION_CHECK.md  (2.3 KB)
+│   │   └── CSTRES-D-26-00115.pdf
 │   ├── supplement/
 │   │   ├── .gitkeep  (0.0 B)
 │   │   ├── faq_coauthors.tex  (46.9 KB)

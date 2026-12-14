@@ -410,13 +410,13 @@ Outputs: `results/cgga/*.tsv`, `manuscript/tables/cgga_provenance.tsv`, `manuscr
 
 ```
 # File tree of PanCancer-HSP
-# Generated: 2026-12-13
+# Generated: 2026-12-14 13:01
 
 PanCancer-HSP/
 ├── data/
-│   ├── clinical/  [2.3 MB]
-│   ├── external/  [300.6 MB]
-│   ├── gdc/  [4.1 MB]
+│   ├── clinical/  [collapsed: 2 files, 0 subdirs, 2.3 MB]
+│   ├── external/  [collapsed: 21 files, 3 subdirs, 300.6 MB]
+│   ├── gdc/  [collapsed: 2 files, 0 subdirs, 4.1 MB]
 │   ├── panels/
 │   │   ├── .gitkeep  (0.0 B)
 │   │   ├── HSP_GTEx_extension_cohorts.tsv  (650.0 B)
@@ -429,9 +429,9 @@ PanCancer-HSP/
 │   │   ├── panel_HSP.tsv  (24.6 KB)
 │   │   ├── README.md  (599.0 B)
 │   │   └── tme_signatures_exploratory.gmt  (990.0 B)
-│   ├── processed/  [0.0 B]
-│   ├── raw/  [0.0 B]
-│   └── recount3/  [0.0 B]
+│   ├── processed/  [collapsed: 1 files, 0 subdirs, 0.0 B]
+│   ├── raw/  [collapsed: 1 files, 0 subdirs, 0.0 B]
+│   └── recount3/  [collapsed: 1 files, 0 subdirs, 0.0 B]
 ├── docs/
 │   ├── literature/
 │   │   └── .gitkeep  (0.0 B)
@@ -442,12 +442,13 @@ PanCancer-HSP/
 │   │   └── hsp13_14_full_protocol.md  (5.2 KB)
 │   ├── notes/
 │   │   ├── .gitkeep  (0.0 B)
-│   │   └── lab_notebook.md  (161.0 B)
+│   │   ├── lab_notebook.md  (161.0 B)
+│   │   └── tmp.txt  (1.4 KB)
 │   ├── gtex_extension.md  (4.5 KB)
 │   ├── gtex_external_arm.md  (2.9 KB)
 │   ├── letter.md  (8.2 KB)
 │   ├── project_tree.md  (40.2 KB)
-│   ├── project_tree.txt  (40.1 KB)
+│   ├── project_tree.txt  (40.2 KB)
 │   └── reproduce_hsp_pipeline.md  (8.9 KB)
 ├── manuscript/
 │   ├── data/
@@ -470,8 +471,8 @@ PanCancer-HSP/
 │   │   ├── Figure5_compact.pdf  (76.2 KB)
 │   │   ├── FigureS1_print.pdf  (103.3 KB)
 │   │   ├── FigureS10_tme_print.pdf  (53.0 KB)
-│   │   ├── FigureS11_CGGA.pdf  (63.7 KB)
-│   │   ├── FigureS11_CGGA.png  (315.9 KB)
+│   │   ├── FigureS11_CGGA.pdf  (62.6 KB)
+│   │   ├── FigureS11_CGGA.png  (315.2 KB)
 │   │   ├── FigureS2_print.pdf  (72.9 KB)
 │   │   ├── FigureS3_print.pdf  (348.4 KB)
 │   │   ├── FigureS4_print.pdf  (40.3 KB)
@@ -479,9 +480,9 @@ PanCancer-HSP/
 │   │   ├── FigureS6_print.pdf  (130.4 KB)
 │   │   ├── FigureS7_print.pdf  (59.7 KB)
 │   │   ├── FigureS8_survival_compact.pdf  (58.9 KB)
+│   │   ├── FigureS9_CGGA.pdf  (48.8 KB)
+│   │   ├── FigureS9_CGGA.png  (367.3 KB)
 │   │   ├── FigureS9_print.pdf  (153.7 KB)
-│   │   ├── FigureS9_CGGA.pdf  (50.0 KB)
-│   │   ├── FigureS9_CGGA.png  (368.4 KB)
 │   │   ├── HSP05_families.pdf  (23.8 KB)
 │   │   ├── HSP05_score.pdf  (20.9 KB)
 │   │   ├── HSP06_control_scatter.pdf  (57.3 KB)
@@ -508,7 +509,33 @@ PanCancer-HSP/
 │   │   └── HSP11_E_purity.pdf  (13.2 KB)
 │   ├── drafts/
 │   │   ├── .gitkeep  (0.0 B)
-│   │   └── manuscript_skeleton.md  (302.0 B)
+│   │   ├── CGGA_SAP.md  (10.1 KB)
+│   │   ├── CHANGELOG.md  (3.2 KB)
+│   │   ├── commit-msg  (625.0 B)
+│   │   ├── Cover_letter_CSAC.docx  (28.1 KB)
+│   │   ├── Declarations_CSAC.md  (4.3 KB)
+│   │   ├── FIGURES_PLAN.md  (1.8 KB)
+│   │   ├── GraphicalAbstract.pdf  (32.3 KB)
+│   │   ├── Highlights.txt  (392.0 B)
+│   │   ├── manuscript_skeleton.md  (302.0 B)
+│   │   ├── OPEN_ITEMS.md  (7.1 KB)
+│   │   ├── PanCancer HSP pre-submission audit.md  (37.3 KB)
+│   │   ├── PanCancer_HSP_Cell_Stress_and_Chaperones.docx  (7.6 MB)
+│   │   ├── PanCancer_HSP_CGGA_Cell_Stress_and_Chaperones_Editorial_Revision.docx  (6.8 MB)
+│   │   ├── PanCancer_HSP_CGGA_Cell_Stress_and_Chaperones_Linked.docx  (7.6 MB)
+│   │   ├── PanCancer_HSP_CGGA_Cell_Stress_and_Chaperones_Zenodo.docx  (7.6 MB)
+│   │   ├── PanCancer_HSP_CGGA_Cell_Stress_and_Chaperones.docx  (7.6 MB)
+│   │   ├── PanCancer_HSP_coauthor_proof.pdf  (2.1 MB)
+│   │   ├── PanCancer_HSP_coauthor_S10_proof.pdf  (2.1 MB)
+│   │   ├── PanCancer_HSP_coauthor_S8_proof.pdf  (2.0 MB)
+│   │   ├── PanCancer_HSP_coauthor_supplement_proof.pdf  (2.2 MB)
+│   │   ├── PanCancer_HSP_coauthor_workflow_proof.pdf  (2.1 MB)
+│   │   ├── PanCancer_HSP_compact_figures_proof.pdf  (1.9 MB)
+│   │   ├── PanCancer_HSP_INCRAS70_theses.docx  (2.7 MB)
+│   │   ├── PRECOMPILATION_CHECK.md  (2.3 KB)
+│   │   ├── README_cgga_patch.md  (12.1 KB)
+│   │   ├── theses_cgga_patch.tex  (23.1 KB)
+│   │   └── theses_extended_cgga.pdf  (640.3 KB)
 │   ├── figures/
 │   │   ├── volcano/
 │   │   │   ├── TCGA-BLCA.png  (297.1 KB)
@@ -593,19 +620,25 @@ PanCancer-HSP/
 │   │   └── references.bib  (7.5 KB)
 │   ├── submission/
 │   │   ├── .gitkeep  (0.0 B)
-│   │   ├── CGGA_SAP.md  (13.0 KB)
-│   │   ├── CHANGELOG.md  (3.2 KB)
-│   │   ├── FIGURES_PLAN.md  (1.6 KB)
-│   │   ├── OPEN_ITEMS.md  (6.4 KB)
-│   │   ├── PanCancer HSP pre-submission audit.md  (37.3 KB)
-│   │   └── PRECOMPILATION_CHECK.md  (2.3 KB)
+│   │   └── CSTRES-D-26-00115.pdf  (5.6 MB)
 │   ├── supplement/
+│   │   ├── pancancer-hsp-zenodo/
+│   │   │   ├── PanCancer-HSP_manifest.tsv  (19.9 KB)
+│   │   │   ├── PanCancer-HSP_v1.0.0_deposit-candidate.zip  (1.2 MB)
+│   │   │   └── PanCancer-HSP_v1.0.0_deposit-candidate.zip.sha256  (109.0 B)
 │   │   ├── .gitkeep  (0.0 B)
+│   │   ├── cgga_figure.tex  (1.8 KB)
 │   │   ├── faq_coauthors.tex  (46.9 KB)
-│   │   ├── pancancer_hsp_appendix.tex  (18.9 KB)
+│   │   ├── pancancer_hsp_appendix.tex  (19.0 KB)
 │   │   ├── pancancer_hsp_exploratory_results.tex  (7.5 KB)
 │   │   ├── pancancer_hsp_exploratory.tex  (6.4 KB)
-│   │   └── pancancer_hsp_tables.tex  (5.1 KB)
+│   │   ├── pancancer_hsp_tables.tex  (5.1 KB)
+│   │   ├── pipeline_scheme_block_v2.tex  (10.9 KB)
+│   │   ├── pipeline_scheme_block_v3_ru.tex  (11.9 KB)
+│   │   ├── pipeline_scheme_block.tex  (8.9 KB)
+│   │   ├── pipeline_scheme_manuscript_block_v2.tex  (8.6 KB)
+│   │   ├── pipeline_scheme_manuscript_block.tex  (8.9 KB)
+│   │   └── theses_extended.tex  (89.4 KB)
 │   ├── tables/
 │   │   ├── HSP_GTEx_Extension/
 │   │   │   ├── README.md  (3.1 KB)
@@ -634,6 +667,10 @@ PanCancer-HSP/
 │   │   │   ├── tcga_score_samples.tsv  (144.8 KB)
 │   │   │   └── tcga_score_sensitivity.tsv  (9.2 KB)
 │   │   ├── .gitkeep  (0.0 B)
+│   │   ├── cgga_provenance.tsv  (2.3 KB)
+│   │   ├── cgga_vs_tcga_concordance.tsv  (17.3 KB)
+│   │   ├── FigureS11_CGGA_source_data.tsv  (11.1 KB)
+│   │   ├── FigureS9_source_data.tsv  (9.2 KB)
 │   │   ├── HSP05_family_effects.tsv  (8.5 KB)
 │   │   ├── HSP05_group_means.tsv  (1.4 KB)
 │   │   ├── HSP06_control_concordance.tsv  (553.0 B)
@@ -679,38 +716,82 @@ PanCancer-HSP/
 │   │   ├── HSP11_threshold_components.tsv  (5.0 KB)
 │   │   ├── HSP12_selected_transcripts.tsv  (16.5 KB)
 │   │   ├── README.md  (3.1 KB)
-│   │   ├── cgga_provenance.tsv  (3.7 KB)
-│   │   ├── cgga_vs_tcga_concordance.tsv  (19.5 KB)
-│   │   ├── FigureS9_source_data.tsv  (11.2 KB)
-│   │   ├── FigureS11_CGGA_source_data.tsv  (11.7 KB)
 │   │   ├── toil_hsp_gene_contrasts.tsv  (717.0 KB)
 │   │   ├── toil_hsp_provenance.txt  (16.2 KB)
 │   │   ├── toil_hsp_qc.tsv  (1.5 KB)
 │   │   ├── toil_hsp_score_contrasts.tsv  (23.0 KB)
 │   │   └── toil_hsp_scores_by_sample.tsv  (744.2 KB)
-│   ├── PanCancer_HSP_coauthor_proof.pdf  (2.1 MB)
-│   ├── PanCancer_HSP_coauthor_S10_proof.pdf  (2.1 MB)
-│   ├── PanCancer_HSP_coauthor_S8_proof.pdf  (2.0 MB)
-│   ├── PanCancer_HSP_coauthor_supplement_proof.pdf  (2.2 MB)
-│   ├── PanCancer_HSP_coauthor_workflow_proof.pdf  (2.1 MB)
-│   ├── PanCancer_HSP_compact_figures_proof.pdf  (1.9 MB)
-│   ├── PanCancer_HSP_manuscript.aux  (51.1 KB)
-│   ├── PanCancer_HSP_manuscript.build  (21.0 B)
-│   ├── PanCancer_HSP_manuscript.log  (58.6 KB)
-│   ├── PanCancer_HSP_manuscript.out  (8.0 KB)
-│   ├── PanCancer_HSP_manuscript.pdf  (2.1 MB)
-│   ├── PanCancer_HSP_manuscript.synctex.gz  (459.2 KB)
-│   ├── PanCancer_HSP_manuscript.tex  (89.8 KB)
+│   ├── tex-figure-toolkit/
+│   │   ├── style/
+│   │   │   ├── plot_style.py  (608.0 B)
+│   │   │   └── plot_style.R  (654.0 B)
+│   │   ├── templates/
+│   │   │   ├── draw_effect.py  (1.5 KB)
+│   │   │   ├── draw_effect.R  (1.4 KB)
+│   │   │   ├── pancancer-hsp.yml  (119.0 B)
+│   │   │   ├── poc-proof.tex  (268.0 B)
+│   │   │   ├── project.yml  (575.0 B)
+│   │   │   ├── redraw.yml  (599.0 B)
+│   │   │   └── review-brief.md  (1.7 KB)
+│   │   ├── tests/
+│   │   │   └── smoke.py  (8.4 KB)
+│   │   ├── figurekit.py  (25.0 KB)
+│   │   ├── README.md  (13.7 KB)
+│   │   ├── requirements.txt  (53.0 B)
+│   │   └── tex-figure-toolkit.zip  (23.3 KB)
+│   ├── combined.aux  (228.0 B)
+│   ├── combined.log  (46.2 KB)
+│   ├── combined.out  (0.0 B)
+│   ├── combined.pdf  (2.9 MB)
+│   ├── combined.tex  (2.9 KB)
+│   ├── combined.ver  (2.0 B)
+│   ├── PanCancer_HSP_manuscript_CGGA.aux  (57.0 KB)
+│   ├── PanCancer_HSP_manuscript_CGGA.log  (60.5 KB)
+│   ├── PanCancer_HSP_manuscript_CGGA.out  (8.5 KB)
 │   ├── PanCancer_HSP_manuscript_CGGA.pdf  (2.3 MB)
-│   ├── PanCancer_HSP_manuscript_CGGA.tex  (112.3 KB)
-│   ├── combined.pdf
-│   ├── combined.tex  (3.7 KB)
-│   ├── theses_extended.pdf
-│   ├── theses_extended.tex  (108.3 KB)
-│   └── theses_extended_CGGA_S11.pdf
+│   ├── PanCancer_HSP_manuscript_CGGA.synctex.gz  (512.2 KB)
+│   ├── PanCancer_HSP_manuscript_CGGA.tex  (108.0 KB)
+│   ├── PanCancer_HSP_manuscript_CGGA.ver  (2.0 B)
+│   ├── PanCancer_HSP_manuscript.aux  (53.1 KB)
+│   ├── PanCancer_HSP_manuscript.build  (21.0 B)
+│   ├── PanCancer_HSP_manuscript.log  (60.1 KB)
+│   ├── PanCancer_HSP_manuscript.out  (8.3 KB)
+│   ├── PanCancer_HSP_manuscript.pdf  (2.2 MB)
+│   ├── PanCancer_HSP_manuscript.synctex.gz  (496.9 KB)
+│   ├── PanCancer_HSP_manuscript.tex  (104.7 KB)
+│   ├── PanCancer_HSP_manuscript.ver  (3.0 B)
+│   ├── tex-figure-toolkit.zip  (23.3 KB)
+│   ├── theses_extended_CGGA_S11.pdf  (701.1 KB)
+│   ├── theses_extended.aux  (18.7 KB)
+│   ├── theses_extended.log  (47.5 KB)
+│   ├── theses_extended.out  (2.8 KB)
+│   ├── theses_extended.pdf  (701.1 KB)
+│   ├── theses_extended.synctex.gz  (127.5 KB)
+│   ├── theses_extended.tex  (107.5 KB)
+│   └── theses_extended.ver  (3.0 B)
 ├── reports/
 │   └── .gitkeep  (0.0 B)
 ├── results/
+│   ├── cgga/
+│   │   ├── cgga_control_contrast_common.tsv  (1.6 KB)
+│   │   ├── cgga_control_contrast.tsv  (1.5 KB)
+│   │   ├── cgga_cox_common.tsv  (1.9 KB)
+│   │   ├── cgga_cox_meta_common.tsv  (697.0 B)
+│   │   ├── cgga_cox_meta.tsv  (665.0 B)
+│   │   ├── cgga_cox.tsv  (1.8 KB)
+│   │   ├── cgga_family_coordination_common.tsv  (346.0 B)
+│   │   ├── cgga_family_coordination.tsv  (346.0 B)
+│   │   ├── cgga_family_scores.tsv  (169.8 KB)
+│   │   ├── cgga_grade_gradient_common.tsv  (1.6 KB)
+│   │   ├── cgga_grade_gradient.tsv  (1.5 KB)
+│   │   ├── cgga_hsp_phospho_rows.tsv  (5.9 KB)
+│   │   ├── cgga_pair_corr_common.tsv  (3.4 KB)
+│   │   ├── cgga_pair_corr.tsv  (3.4 KB)
+│   │   ├── cgga_panel_coverage.tsv  (322.0 B)
+│   │   ├── cgga_protein_score_samples.tsv  (1.6 KB)
+│   │   ├── cgga_rna_protein_concordance.tsv  (5.1 KB)
+│   │   ├── cgga_score_samples.tsv  (206.4 KB)
+│   │   └── HSP25_provenance.txt  (1.5 KB)
 │   ├── figures/
 │   │   ├── heatmaps/
 │   │   │   └── .gitkeep  (0.0 B)
@@ -1150,20 +1231,22 @@ PanCancer-HSP/
 │   ├── HSP18_render_supplement_tme.py  (4.2 KB)
 │   ├── HSP19_render_supplement_print.py  (18.0 KB)
 │   ├── HSP20_project_tree.R  (5.6 KB)
-│   ├── HSP21_cgga_download.R  (8.2 KB)
-│   ├── HSP22_cgga_harmonize_scores.R  (6.4 KB)
-│   ├── HSP23_cgga_contrasts_survival.R  (11.7 KB)
-│   ├── HSP24_cgga_proteome_link.R  (7.3 KB)
-│   ├── HSP25_cgga_vs_tcga.r  (5.1 KB)
-│   ├── HSP26_render_cgga_figure_S9.py  (9.8 KB)
-│   ├── HSP26_render_cgga_figure_S11.py  (10.5 KB)
-│   └── HSP29_render_graphical_abstract.py  (7.2 KB)
+│   ├── HSP21_cgga_download.R  (3.5 KB)
+│   ├── HSP22_cgga_harmonize_scores.R  (6.3 KB)
+│   ├── HSP23_cgga_contrasts_survival.R  (5.3 KB)
+│   ├── HSP24_cgga_proteome_link.R  (3.8 KB)
+│   ├── HSP25_cgga_vs_tcga.r  (9.7 KB)
+│   ├── HSP26_render_cgga_figure_S11.py  (17.6 KB)
+│   ├── HSP26_render_cgga_figure_S9.py  (17.5 KB)
+│   └── HSP29_render_graphical_abstract.py  (6.6 KB)
 ├── .gitignore  (620.0 B)
 ├── 00_config.R  (788.0 B)
 ├── LICENSE  (1.0 KB)
 ├── PanCancer-HSP.Rproj  (190.0 B)
-├── README.md  (24.2 KB)
-└── setup_project.R  (20.0 KB)
+├── README_citation_section.md  (7.2 KB)
+├── README.md  (88.0 KB)
+└── setup_project.R  (20.0 KB)4.0 B)
+
 ```
 
 ## Scripts
